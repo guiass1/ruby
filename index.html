@@ -260,7 +260,7 @@ input[type=number],input[type=search],input[type=text],input:not([type]),input[t
 <section id="pageEditor" class="panel">
  <div class="card">
   <h2 class="card-title">Editor da Ruby</h2>
-  <div class="note">Edite módulos, salve rascunhos e publique no site com a conta administradora. A senha é validada pelo Supabase e o token do GitHub fica apenas no servidor Netlify.</div>
+  <div class="note">Entre com a conta administradora para acessar as ferramentas de edição e publicação.</div>
   <div class="card" style="margin:12px 0;background:#0d0a15">
    <h3 class="card-title">Acesso administrativo</h3>
    <div id="edAdminCredentials" class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
@@ -268,42 +268,36 @@ input[type=number],input[type=search],input[type=text],input:not([type]),input[t
     <div class="field"><label for="edAdminPassword">Senha</label><input id="edAdminPassword" type="password" autocomplete="current-password" placeholder="Senha da conta"></div>
    </div>
    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-    <button class="primary" id="edAdminLogin" type="button">Entrar</button><button id="edAdminLogout" type="button" hidden>Sair</button>
+    <button class="primary" id="edAdminLogin" type="button">Entrar</button>
+    <button id="edAdminLogout" type="button" hidden>Sair</button>
    </div>
-   <p class="hint" id="edAdminStatus" aria-live="polite">Entre com a conta administradora para liberar as ferramentas do editor.</p>
+   <p class="hint" id="edAdminStatus" aria-live="polite">Faça login para liberar o editor.</p>
   </div>
   <div id="edAdminWorkspace" hidden>
-  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-   <button class="primary" id="edPublish" type="button" disabled>Publicar no site</button>
-  </div>
-  <div class="card" style="margin:12px 0;background:#0d0a15">
-  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
-    <div class="field"><label for="edAdminEmail">E-mail administrador</label><input id="edAdminEmail" type="email" autocomplete="username" placeholder="E-mail do Supabase"></div>
-    <div class="field"><label for="edAdminPassword">Senha</label><input id="edAdminPassword" type="password" autocomplete="current-password" placeholder="Senha da conta"></div>
+   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="primary" id="edPublish" type="button" disabled>Publicar no site</button>
+   </div>
+   <div class="card" style="margin:12px 0;background:#0d0a15">
+    <div class="toolbar"><h3 class="card-title" style="margin:0">Gerenciar anúncios de Revendedores</h3><button class="action" id="edAdsRefresh" type="button">Atualizar lista</button></div>
+    <p class="hint">Os anúncios expiram 48 horas após a publicação e são removidos automaticamente.</p>
+    <div id="edAdsStatus" class="hint" aria-live="polite">Carregue a lista para gerenciar anúncios.</div>
+    <div id="edAdsList" style="display:grid;gap:9px;margin-top:10px"></div>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
+    <div class="field"><label for="edModule">Módulo</label><select id="edModule"></select></div>
+    <div class="field"><label for="edRename">Nome da aba</label><input id="edRename" maxlength="28" placeholder="Nome do módulo"></div>
    </div>
    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-    <button class="primary" id="edAdminLogin" type="button">Entrar</button><button id="edAdminLogout" type="button" hidden>Sair</button><button class="primary" id="edPublish" type="button" disabled>Publicar no site</button>
+    <button class="primary" id="edSave" type="button">Salvar rascunho</button>
+    <button id="edPreview" type="button">Pré-visualizar</button>
+    <button id="edExport" type="button">Exportar HTML atualizado</button>
+    <button id="edRestore" type="button">Restaurar versão salva</button>
    </div>
-   <p class="hint" id="edAdminStatus" aria-live="polite">Entre com a conta administradora para habilitar a publicação.</p>
-  </div>
-  <div class="card" style="margin:12px 0;background:#0d0a15">
-   <div class="toolbar"><h3 class="card-title" style="margin:0">Gerenciar anúncios de Revendedores</h3><button class="action" id="edAdsRefresh" type="button">Atualizar lista</button></div>
-   <p class="hint">Todos os anúncios aparecem aqui. Cada anúncio expira 48 horas após a publicação; anúncios vencidos deixam de aparecer e são removidos automaticamente.</p>
-   <div id="edAdsStatus" class="hint" aria-live="polite">Entre como administrador para carregar os anúncios.</div>
-   <div id="edAdsList" style="display:grid;gap:9px;margin-top:10px"></div>
-  </div>
-  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
-   <div class="field"><label for="edModule">Módulo</label><select id="edModule"></select></div>
-   <div class="field"><label for="edRename">Nome da aba</label><input id="edRename" maxlength="28" placeholder="Nome do módulo"></div>
-  </div>
-  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-   <button class="primary" id="edSave" type="button">Salvar rascunho</button><button id="edPreview" type="button">Pré-visualizar</button><button id="edExport" type="button">Exportar HTML atualizado</button><button id="edRestore" type="button">Restaurar versão salva</button>
-  </div>
-  <div class="field"><label for="edCode">Código do módulo</label><textarea id="edCode" spellcheck="false" autocapitalize="off" autocomplete="off" style="width:100%;min-height:340px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2"></textarea></div>
-  <p class="hint" id="edStatus" aria-live="polite">Escolha um módulo para começar.</p>
-  <div class="field"><label>Prévia isolada</label><iframe id="edFrame" title="Prévia do módulo" sandbox="allow-scripts" style="width:100%;height:360px;background:#fff;border:1px solid var(--line);border-radius:12px"></iframe></div>
-  <div class="field"><label for="edHistory">Histórico deste módulo</label><select id="edHistory"><option value="">Nenhuma versão salva</option></select></div>
-  <button id="edRestoreHistory" type="button">Restaurar versão escolhida</button>
+   <div class="field"><label for="edCode">Código do módulo</label><textarea id="edCode" spellcheck="false" autocapitalize="off" autocomplete="off" style="width:100%;min-height:340px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2"></textarea></div>
+   <p class="hint" id="edStatus" aria-live="polite">Escolha um módulo para começar.</p>
+   <div class="field"><label>Prévia isolada</label><iframe id="edFrame" title="Prévia do módulo" sandbox="allow-scripts" style="width:100%;height:360px;background:#fff;border:1px solid var(--line);border-radius:12px"></iframe></div>
+   <div class="field"><label for="edHistory">Histórico deste módulo</label><select id="edHistory"><option value="">Nenhuma versão salva</option></select></div>
+   <button id="edRestoreHistory" type="button">Restaurar versão escolhida</button>
   </div>
  </div>
 </section>
