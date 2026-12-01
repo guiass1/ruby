@@ -1,6 +1,9 @@
 [build]
-  publish = "www"
-  command = ""
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
 
 # Mantém o endereço antigo funcionando
 [[redirects]]
