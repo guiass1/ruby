@@ -1,17 +1,16 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+  command = ""
 
 [build.environment]
   NODE_VERSION = "20"
 
-# Mantém o endereço antigo funcionando
 [[redirects]]
   from = "/ruby2.html"
   to = "/"
   status = 301
 
-# PWA: o service worker e o manifest sempre atualizados
 [[headers]]
   for = "/sw.js"
   [headers.values]

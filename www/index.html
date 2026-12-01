@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09070f"><title>Ruby — Progressão por Classe</title>
+<meta name="description" content="Ruby assistente: progressão independente por classe, treino e previsões.">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ruby">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+ --bg:#09070f;--panel:#110e1b;--panel2:#171225;--line:#2a2140;
+ --text:#f4f0ff;--muted:#a49ab8;--purple:#a78bfa;--purple2:#7c3aed;
+ --purple-soft:#24183d;--good:#b9a2ff;--warn:#f0c674;--bad:#ff8f9c;
+ --radius:17px;--shadow:0 12px 36px rgba(0,0,0,.22)
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-padding-top:16px}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#21143b 0%,var(--bg) 48%);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:18px;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+main{max-width:780px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#a78bfa,#6d28d9);display:grid;place-items:center;color:#10091d;font-weight:900;font-size:22px;box-shadow:0 7px 22px #7c3aed44}
+h1{font-size:23px;line-height:1.1;margin:0;letter-spacing:-.5px}
+.subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+.version{border:1px solid var(--line);background:#130f20;color:var(--muted);border-radius:999px;padding:6px 10px;font-size:11px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:14px;padding:5px;border:1px solid var(--line);border-radius:15px;background:#0e0b16}
+.tabs button{border:0;border-radius:11px;background:transparent;color:var(--muted);padding:11px 8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:white;box-shadow:0 5px 18px #7c3aed33}
+.panel{display:none}.panel.active{display:block}
+.card{background:linear-gradient(180deg,rgba(24,19,38,.98),rgba(17,14,27,.98));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-title{font-size:14px;font-weight:750;margin:0 0 13px;letter-spacing:.1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input[type=number],input[type=search],input[type=text],input:not([type]),input[type=file],select,textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;background:#0b0912;border:1px solid #34294b;border-radius:11px;color:var(--text);font:inherit;outline:none}
+.grid>*{min-width:0}
+#pageRevendedores .grid{align-items:end}
+#rvListings .note{grid-column:1/-1}
+input:disabled{opacity:.7}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b5cf622}
+input[type=checkbox]{accent-color:var(--purple2);width:16px;height:16px}
+.checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px}
+.checks label{display:flex;align-items:center;gap:7px;color:var(--text);font-size:13px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{padding:12px;background:#0c0914;border:1px solid #2b2140;border-radius:12px;min-width:0}
+.metric span{display:block;color:var(--muted);font-size:11px}
+.metric b{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}
+.metric.primary{background:linear-gradient(145deg,#24183d,#171025);border-color:#6543a3}
+.metric.primary b{color:var(--purple);font-size:21px}
+.note,.warning,.success{border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.note{background:#151020;border:1px solid #332747;color:var(--muted)}
+.warning{background:#241b12;border:1px solid #69502a;color:#f3d39a}
+.success{background:#19132a;border:1px solid #59408a;color:#d4c5ff}
+small,.muted{color:var(--muted)}
+small{display:block;font-size:11px;line-height:1.55;margin-top:9px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar .field{min-width:180px;flex:1}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+th,td{padding:10px 9px;text-align:right;border-bottom:1px solid #2a2140}
+th{color:var(--muted);font-weight:650;background:#100d19;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.best{background:#211638}
+tbody tr.best td:first-child{color:#d8c7ff;font-weight:750}
+.good{color:#c8b5ff}.low{color:#b0a6bd}
+button.action{border:1px solid #62439a;background:#24183d;color:#e9ddff;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+button.action:active{transform:translateY(1px)}
+footer{text-align:center;color:#716781;font-size:10px;padding:12px 0 2px}
+@media(max-width:520px){body{padding-left:12px;padding-right:12px}.card{padding:13px}.grid{gap:10px}.tabs button{font-size:12px;padding:10px 4px}.metric b{font-size:16px}}
+.class-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.class-switch button{border:1px solid var(--line);background:#0e0b16;color:var(--muted);padding:12px 6px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.class-switch button.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:white;border-color:transparent}
+.hint{color:var(--muted);font-size:12px}
+button.reset{border:1px solid var(--line);background:#171225;color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
+.tl{text-align:left!important;white-space:normal;min-width:120px}
+.sym{color:#d7c5ff;font-size:11px}
+.table-wrap th,.table-wrap td{padding:9px 6px}
+.full{grid-column:1/-1}
+#tBest{font-size:14px;line-height:1.55}
+[hidden]{display:none!important}
+button{-webkit-tap-highlight-color:transparent}
+.li>button:active{background:#1d1530}
+.li.open>button{background:#1a1230}
+.tabs button{min-height:44px}
+.checks label{min-height:44px}
+input[type=number],input[type=search],input[type=text],input:not([type]),input[type=file],select,textarea{font-size:16px}
+.seg{display:grid;gap:8px;margin-bottom:10px}.seg.c3{grid-template-columns:repeat(3,1fr)}.seg.c2{grid-template-columns:repeat(2,1fr)}
+.seg.wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg.wrap button{flex:1 1 82px;min-width:0}
+.seg button{min-height:46px;border:1px solid #34294b;border-radius:12px;background:#0b0912;color:var(--muted);font:inherit;font-weight:650;cursor:pointer;padding:10px 6px;font-size:12px}
+.seg button.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent;color:#fff}
+#lq{margin-top:10px}
+#lCount{display:block;margin-top:9px;color:var(--muted);font-size:12px}
+.li{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(24,19,38,.98),rgba(17,14,27,.98));margin-bottom:9px;overflow:hidden}
+.li>button{box-sizing:border-box;width:100%;min-height:58px;padding:10px 14px;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.li>button:focus-visible,.seg button:focus-visible,.act:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+.li .tt{flex:1;min-width:0}.li .tt b{display:block;font-size:15px;overflow-wrap:anywhere}.li .tt span{display:block;color:var(--muted);font-size:12px}
+.li .chev{color:var(--muted);font-size:20px;transition:transform .15s}.li.open .chev{transform:rotate(90deg)}
+.li .det{display:none;padding:2px 14px 14px;font-size:13px;border-top:1px solid var(--line)}.li.open .det{display:block}
+.kv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 10px;margin:10px 0 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{background:var(--purple-soft);border:1px solid #3b2a63;color:#d7c5ff;border-radius:999px;padding:4px 10px;font-size:12px}
+.act{min-height:46px;width:100%;margin-top:12px;border:1px solid #6543a3;background:#24183d;color:#fff;border-radius:12px;font:inherit;font-weight:650;cursor:pointer}
+.av{position:relative;flex:0 0 42px;height:42px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:17px;background:#2d1b4e;color:#d7c5ff;border:1px solid #3b2a63}
+.av.k-mob{background:#1c2744;color:#bcd0ff;border-color:#2c3c66}
+.av.k-weapon{background:#3a2236;color:#ffc7e3;border-color:#5a3453}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:#0b0912}
+.pinfo{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin:4px 0 10px}
+.srvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.srv{position:relative;min-height:46px;border-radius:11px;border:1px solid #34294b;background:#0b0912;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.srv.p{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent;color:#fff}
+.srv.q{color:var(--muted)}
+.srv.done{opacity:.4}
+.srv.next{border-color:#8b5cf6;color:var(--text)}
+.srv small{position:absolute;top:2px;right:4px;font-size:9px;color:#d7c5ff}
+.srv:focus-visible,#pUndo:focus-visible,#pReset:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+#pLog div{font-size:13px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--line)}#pLog div:first-child{color:var(--text)}
+#pUndo[disabled]{opacity:.4;cursor:default}
+.boss-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.boss-head b{font-size:15px;display:block}
+</style>
+</head><body><main>
+<header><div class="brand"><div class="logo">R</div><div><h1>Ruby</h1><div class="subtitle">Progressão independente por classe</div></div></div><span class="version">v3.0 · editor local</span></header>
+<nav class="tabs" aria-label="Módulos"><button id="tabLevel" class="on" type="button">Level</button><button id="tabSkill" type="button">Skills</button><button id="tabTreino" type="button">Treino</button><button id="tabListas" type="button">Listas</button><button id="tabMarket" type="button">Market</button><button id="tabRevendedores" type="button">Revendedores</button><button id="tabInfo" type="button">Ajuda</button><button id="tabEditor" type="button">Editor</button></nav>
+<section id="pageLevel" class="panel active">
+ <div class="card"><h2 class="card-title">Progressão de level</h2><div class="grid">
+ <div class="field"><label for="lc">Level atual</label><input type="number" id="lc" min="0" step="1" value="0"></div>
+ <div class="field"><label for="lt">Level alvo</label><input type="number" id="lt" min="0" step="1" value="0"></div>
+ <div class="field"><label for="lp">XP já feito neste level</label><input type="number" id="lp" min="0" value="0"></div>
+ <div class="field"><label for="lr">XP por hora</label><input type="number" id="lr" min="0" value="0"></div></div></div>
+ <div class="card"><h2 class="card-title">Estimativa de level</h2><div class="results">
+ <div class="metric"><span>XP até próximo level</span><b id="lNext">—</b></div><div class="metric"><span>XP restante até o alvo</span><b id="lRem">—</b></div>
+ <div class="metric"><span>XP/h considerado</span><b id="lEff">—</b></div><div class="metric primary"><span>Tempo estimado</span><b id="lTime">—</b></div></div>
+ </div>
+</section>
+<section id="pageSkill" class="panel">
+ <div class="card"><h2 class="card-title">Escolha a classe</h2><div class="class-switch">
+ <button type="button" data-class="melee" class="on">Guerreiro<br><small>Melee</small></button>
+ <button type="button" data-class="distance">Arqueiro<br><small>Distance</small></button>
+ <button type="button" data-class="magic">Mago<br><small>Magic</small></button></div>
+ <div class="hint" id="classDescription">Dados independentes de Melee.</div></div>
+ <div class="card"><h2 class="card-title">Dados da skill selecionada</h2><div class="grid">
+ <div class="field"><label for="sc">Skill atual</label><input type="number" id="sc" min="0" step="1" value="0"></div>
+ <div class="field"><label for="st">Skill alvo</label><input type="number" id="st" min="0" step="1" value="0"></div>
+ <div class="field"><label for="sp">XP já feito nesta skill</label><input type="number" id="sp" min="0" value="0"></div>
+ <div class="field"><label for="sr">XP por hora</label><input type="number" id="sr" min="0" value="0"></div>
+ <div class="field"><label for="hoursDay">Horas de treino por dia</label><input type="number" id="hoursDay" min="0" step="0.5" value="0"></div></div>
+ <div class="checks"><label><input type="checkbox" id="b1"> Poção (+12%)</label><label><input type="checkbox" id="b2"> Online (+12%)</label><label><input type="checkbox" id="b3"> Stamina (+12%)</label></div>
+ <div class="hint" style="margin-top:9px">Os bônus começam desativados. Ative apenas os que estiver usando.</div></div>
+ <div class="card"><h2 class="card-title">Estimativa da skill</h2><div class="results">
+ <div class="metric"><span>XP até próxima skill</span><b id="sNext">—</b></div><div class="metric"><span>XP restante até o alvo</span><b id="sRem">—</b></div>
+ <div class="metric"><span>XP/h com bônus</span><b id="sEff">—</b></div><div class="metric primary"><span>Tempo estimado</span><b id="sTime">—</b></div>
+ <div class="metric"><span>Dias estimados</span><b id="sDays">—</b></div></div><div class="hint" id="skillStatus" style="margin-top:10px">Preencha os dados para calcular.</div></div>
+ <div class="card"><div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="card-title" style="margin:0">Controles</h2><button class="reset" id="resetClass" type="button">Zerar esta classe</button></div>
+ <p class="hint">Cada classe mantém seus próprios valores enquanto a página estiver aberta. Ao abrir a Ruby novamente, todos os campos começam zerados.</p></div>
+</section>
+<section id="pageTreino" class="panel">
+ <div class="card"><h2 class="card-title">Onde treinar</h2><div class="grid">
+  <div class="field"><label for="tcls">Classe</label><select id="tcls"><option value="melee">Guerreiro · Melee</option><option value="distance">Arqueiro · Distance</option><option value="magic">Mago · Magic</option></select></div>
+  <div class="field"><label for="tmode">Modo de treino</label><select id="tmode"><option value="normal">Normal (10 ticks)</option><option value="power">Power Training (38 ticks, x1,5)</option></select></div>
+  <div class="field full"><label for="twp">Arma</label><select id="twp"></select></div>
+  <div class="field full"><label for="ttier">Raridade / ataque</label><select id="ttier"></select></div>
+  <div class="field"><label for="tlv">Level</label><input type="number" id="tlv" min="0" step="1" value="0"></div>
+  <div class="field"><label for="tsk">Skill base</label><input type="number" id="tsk" min="0" step="1" value="0"></div>
+  <div class="field"><label for="teq">Bônus de skill (equipamento)</label><input type="number" id="teq" min="0" step="1" value="0"></div>
+  <div class="field"><label for="tcr">Chance crítica (%)</label><input type="number" id="tcr" min="0" max="100" value="0"></div>
+  <div class="field"><label for="tef">Eficiência alvo (%)</label><input type="number" id="tef" min="1" max="100" value="90"></div>
+  <div class="field"><label for="tdef">Defesa personalizada (opcional)</label><input type="number" id="tdef" min="0" value="0"></div>
+ </div></div>
+ <div class="card" id="tBest">Escolha uma arma e preencha level e skill para ver onde treinar.</div>
+ <div class="card"><div class="table-wrap"><table><thead><tr><th>Monstro</th><th>Lv</th><th>Def</th><th>Chance</th><th>Efic.</th><th>Golpes</th></tr></thead><tbody id="tBody"></tbody></table></div>
+  <small id="tUnknown"></small></div>
+</section>
+<section id="pageListas" class="panel">
+ <div class="card">
+  <div class="seg wrap" id="lTipo">
+   <button type="button" data-v="boss" class="on">Chefes</button>
+   <button type="button" data-v="evento">Eventos</button>
+   <button type="button" data-v="mob">Monstros</button>
+   <button type="button" data-v="weapon">Armas</button>
+  </div>
+  <div class="seg c3" id="lClasse" hidden><button type="button" data-v="melee" class="on">Melee</button><button type="button" data-v="distance">Distance</button><button type="button" data-v="magic">Magic</button></div>
+  <div class="seg wrap" id="lEvento" hidden>
+   <button type="button" data-v="pascoa" class="on">Páscoa</button>
+   <button type="button" data-v="halloween">Halloween</button>
+   <button type="button" data-v="natal">Natal</button>
+   <button type="button" data-v="drakon">Drakon</button>
+   <button type="button" data-v="ratking">Rat King</button>
+   <button type="button" data-v="korvark">Korvark</button>
+  </div>
+  <div class="field" id="bossPickWrap" hidden>
+   <label for="bossPick">Chefe</label>
+   <select id="bossPick"></select>
+  </div>
+  <div id="searchWrap">
+   <input type="search" id="lq" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+   <small id="lCount"></small>
+  </div>
+ </div>
+ <div id="bossInfo" hidden></div>
+ <div id="lPrev" hidden>
+  <div class="card">
+   <h2 class="card-title">Previsão de chefe</h2>
+   <small class="pinfo">Prevê em qual dos 24 servidores o próximo chefe deve nascer. Primeiro toque nos servidores na ordem em que os chefes morreram. Quando sobrarem 7 sem morte registrada, eles viram os prováveis e os outros viram a fila (Rip). Depois, quando um chefe morrer, toque no servidor dele: ele vai para o fim da fila e o primeiro da fila sobe para os prováveis.</small>
+   <div class="seg c2" id="pSize" style="margin-top:12px"><button type="button" data-v="7" class="on">7 prováveis</button><button type="button" data-v="8">Lista de 8</button></div>
+  </div>
+  <div class="card" id="pSetup">
+   <h2 class="card-title">1. Montagem</h2>
+   <small class="pinfo" id="pSetupInfo"></small>
+   <div class="srvgrid" id="pSetupGrid"></div>
+  </div>
+  <div class="card" id="pMain" hidden>
+   <h2 class="card-title">2. Prováveis</h2>
+   <small class="pinfo">Toque no servidor onde o chefe morreu.</small>
+   <div class="srvgrid" id="pPGrid"></div>
+   <h2 class="card-title" style="margin-top:16px">Fila (Rip)</h2>
+   <div class="srvgrid" id="pQGrid"></div>
+  </div>
+  <div class="card">
+   <div class="seg c2" style="margin-bottom:0"><button type="button" id="pUndo">Desfazer</button><button type="button" id="pReset">Reiniciar</button></div>
+  </div>
+  <div class="card" id="pLog" hidden></div>
+ </div>
+ <div id="lList"></div>
+ <div class="note" id="lNotes"></div>
+</section>
+<section id="pageMarket" class="panel">
+ <div class="card"><h2 class="card-title">Ruby Market · Monitor automático de preços</h2><div class="note">O monitor será alimentado automaticamente pelo coletor autorizado de mensagens. Nenhum vendedor ou visitante poderá inserir preços manualmente nesta tela. A tela consulta os preços pela Edge Function do Supabase. A coleta autorizada de mensagens do WhatsApp e o envio dos registros ao banco ainda dependem da configuração do servidor.</div>
+ <div class="grid"><div class="field"><label for="mkCurrency">Moeda exibida</label><select id="mkCurrency"><option value="BRL">Real (BRL)</option><option value="USD">Dólar (USD)</option></select></div><div class="field"><label>Janela de análise</label><input value="Últimos 60 minutos" disabled></div></div>
+ <div class="results" style="margin-top:14px"><div class="metric primary"><span>Média por 1kk · principal</span><b id="mkAvg">—</b></div><div class="metric"><span>Média do preço total</span><b id="mkTotalAvg">—</b></div><div class="metric"><span>Mediana por 1kk</span><b id="mkMedian">—</b></div><div class="metric"><span>Menor / maior por 1kk</span><b id="mkRange">—</b></div><div class="metric"><span>Mensagens válidas</span><b id="mkCount">0</b></div><div class="metric"><span>Última hora</span><b id="mkHour">0</b></div></div>
+ <div class="note" id="mkStatus" style="margin-top:12px">Aguardando conexão com o coletor automático. Os indicadores serão preenchidos quando o backend enviar os registros.</div></div>
+ <div class="card"><div class="toolbar"><h2 class="card-title" style="margin:0">Histórico automático de Gold</h2><span class="hint">Somente leitura</span></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Data</th><th>Quantidade (kk)</th><th>Total</th><th>Por 1kk</th><th>Moeda</th></tr></thead><tbody id="mkRows"><tr><td colspan="5" style="text-align:center">Aguardando dados automáticos</td></tr></tbody></table></div></div>
+ </section>
+<section id="pageRevendedores" class="panel">
+ <div class="card"><h2 class="card-title">Área de revendedores</h2><div class="note">Os anúncios e as imagens serão sincronizados pelo Supabase entre seus aparelhos. A publicação usa uma sessão anônima segura por aparelho; cada vendedor pode excluir apenas os próprios anúncios.</div>
+ <div class="grid">
+  <div class="field"><label for="rvName">Título do anúncio</label><input id="rvName" maxlength="90" placeholder="Ex.: Conta de treino / serviço / Gold"></div>
+  <div class="field"><label for="rvSeller">Nome público do vendedor</label><input id="rvSeller" maxlength="50" placeholder="Nome no jogo"></div>
+  <div class="field"><label for="rvPrice">Preço</label><input id="rvPrice" type="number" min="0" step="any" placeholder="0,00"></div>
+  <div class="field"><label for="rvCurrency">Moeda</label><select id="rvCurrency"><option value="BRL">Real (BRL)</option><option value="USD">Dólar (USD)</option></select></div>
+  <div class="field full"><label for="rvDesc">Descrição</label><textarea id="rvDesc" rows="4" maxlength="1200" placeholder="Descreva o anúncio, condições e detalhes relevantes..." style="width:100%;padding:12px;background:#0b0912;border:1px solid #34294b;border-radius:11px;color:var(--text);font:inherit"></textarea></div>
+  <div class="field full"><label for="rvImage">Imagem do anúncio</label><input id="rvImage" type="file" accept="image/*"><small>Imagem reduzida automaticamente para economizar espaço.</small></div>
+ </div><button class="act" id="rvPublish" type="button">Publicar anúncio</button><div id="rvNotice" class="hint" style="margin-top:9px"></div></div>
+ <div class="card"><div class="toolbar"><h2 class="card-title" style="margin:0">Anúncios publicados</h2><span class="hint" id="rvCount">0 anúncios</span></div><div id="rvListings" class="grid" style="margin-top:12px"></div></div>
+ </section>
+<section id="pageInfo" class="panel">
+ <div class="card"><h2 class="card-title">Como a separação funciona</h2><p>Guerreiro acompanha Melee, Arqueiro acompanha Distance e Mago acompanha Magic. Cada classe tem skill atual, alvo, XP parcial, XP por hora, horas por dia e bônus independentes.</p>
+ <p>Trocar de classe apenas muda o conjunto de dados exibido; não mistura os valores entre elas.</p><p>Os cálculos mostram progresso de XP e tempo estimado. As abas Treino e Listas usam dados da wiki comunitária do Rucoy e um modelo de dano comunitário; são estimativas, sem validação oficial.</p></div>
+ <div class="card"><h2 class="card-title">Sobre a previsão de chefe</h2><p>Na aba Listas, escolha “Chefes” para os chefes normais ou “Eventos” para os sazonais. Depois de escolher o chefe, aparece a lista de previsão daquele chefe. Cada chefe tem sua própria lista, salva apenas neste aparelho.</p></div>
+ <div class="card"><h2 class="card-title">Sobre os cálculos</h2><p>A progressão usa a curva de skill herdada do projeto: XP acumulado(s) = s^(s/1000 + expoente), com parâmetros 2,373 abaixo do nível 55 e 2,171 a partir dele, aplicando a emenda matemática existente. Esses parâmetros são aproximações comunitárias e não foram confirmados como fórmula oficial.</p>
+ <p class="hint">Os valores inseridos são locais nesta página. Recarregar a Ruby inicia tudo em zero, como solicitado.</p></div>
+</section>
+
+<section id="pageEditor" class="panel">
+ <div class="card">
+  <h2 class="card-title">Editor da Ruby</h2>
+  <div class="note">Edite módulos, salve rascunhos e publique no site com a conta administradora. A senha é validada pelo Supabase e o token do GitHub fica apenas no servidor Netlify.</div>
+  <div class="card" style="margin:12px 0;background:#0d0a15">
+   <h3 class="card-title">Publicação administrativa</h3>
+   <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
+    <div class="field"><label for="edAdminEmail">E-mail administrador</label><input id="edAdminEmail" type="email" autocomplete="username" placeholder="E-mail do Supabase"></div>
+    <div class="field"><label for="edAdminPassword">Senha</label><input id="edAdminPassword" type="password" autocomplete="current-password" placeholder="Senha da conta"></div>
+   </div>
+   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="primary" id="edAdminLogin" type="button">Entrar</button><button id="edAdminLogout" type="button" hidden>Sair</button><button class="primary" id="edPublish" type="button" disabled>Publicar no site</button>
+   </div>
+   <p class="hint" id="edAdminStatus" aria-live="polite">Entre com a conta administradora para habilitar a publicação.</p>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
+   <div class="field"><label for="edModule">Módulo</label><select id="edModule"></select></div>
+   <div class="field"><label for="edRename">Nome da aba</label><input id="edRename" maxlength="28" placeholder="Nome do módulo"></div>
+  </div>
+  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+   <button class="primary" id="edSave" type="button">Salvar rascunho</button><button id="edPreview" type="button">Pré-visualizar</button><button id="edExport" type="button">Exportar HTML atualizado</button><button id="edRestore" type="button">Restaurar versão salva</button>
+  </div>
+  <div class="field"><label for="edCode">Código do módulo</label><textarea id="edCode" spellcheck="false" autocapitalize="off" autocomplete="off" style="width:100%;min-height:340px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2"></textarea></div>
+  <p class="hint" id="edStatus" aria-live="polite">Escolha um módulo para começar.</p>
+  <div class="field"><label>Prévia isolada</label><iframe id="edFrame" title="Prévia do módulo" sandbox="allow-scripts" style="width:100%;height:360px;background:#fff;border:1px solid var(--line);border-radius:12px"></iframe></div>
+  <div class="field"><label for="edHistory">Histórico deste módulo</label><select id="edHistory"><option value="">Nenhuma versão salva</option></select></div>
+  <button id="edRestoreHistory" type="button">Restaurar versão escolhida</button>
+ </div>
+</section>
+<footer>Ruby · progressão local · inicialização zerada</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fields=["lc","lt","lp","lr","sc","st","sp","sr","hoursDay"];
+const classes={
+ melee:{label:"Guerreiro · Melee",data:{sc:0,st:0,sp:0,sr:0,hoursDay:0,b1:false,b2:false,b3:false}},
+ distance:{label:"Arqueiro · Distance",data:{sc:0,st:0,sp:0,sr:0,hoursDay:0,b1:false,b2:false,b3:false}},
+ magic:{label:"Mago · Magic",data:{sc:0,st:0,sp:0,sr:0,hoursDay:0,b1:false,b2:false,b3:false}}
+};
+let activeClass="melee";
+const num=id=>{const v=Number($(id).value);return Number.isFinite(v)?Math.max(0,v):0};
+const fmt=n=>Math.max(0,Math.floor(n)).toLocaleString("pt-BR");
+const duration=hours=>{if(!Number.isFinite(hours)||hours<0)return "—";const total=Math.ceil(hours*60),days=Math.floor(total/1440),h=Math.floor(total%1440/60),m=total%60;return days?`${days}d ${h}h ${m}min`:`${h}h ${m}min`};
+const xpLevel=l=>l<=0?0:Math.pow(l,3+l/1000);
+const rawSkill=(v,e)=>v<=0?0:Math.pow(v,v/1000+e);
+const xpSkill=v=>{if(v<=0)return 0;const low=rawSkill(v,2.373),high=rawSkill(v,2.171);return v<55?low:high+rawSkill(55,2.373)-rawSkill(55,2.171)};
+const bonus=()=>1+["b1","b2","b3"].filter(id=>$(id).checked).length*.12;
+function calc(prefix,fn,current,target,progress,rate){
+ const effective=rate*bonus();
+ if(current===0&&target===0&&progress===0){
+  ["Next","Rem","Time"].forEach(k=>$(prefix+k).textContent="—");$(prefix+"Eff").textContent=fmt(effective);
+  return {remaining:0,effective,blank:true};
+ }
+ const next=Math.max(0,fn(current+1)-fn(current)-progress);
+ const remaining=target<current?NaN:Math.max(0,fn(target)-fn(current)-progress);
+ $(prefix+"Next").textContent=fmt(next);$(prefix+"Rem").textContent=Number.isNaN(remaining)?"Alvo menor que atual":fmt(remaining);
+ $(prefix+"Eff").textContent=fmt(effective);
+ $(prefix+"Time").textContent=Number.isNaN(remaining)?"—":remaining===0?"0h 0min":effective>0?duration(remaining/effective):"Defina XP/h";
+ return {remaining,effective,blank:false};
+}
+function captureClass(){const d=classes[activeClass].data;["sc","st","sp","sr","hoursDay","b1","b2","b3"].forEach(id=>d[id]=$(id).type==="checkbox"?$(id).checked:num(id))}
+function showClass(key,skip){if(!skip)captureClass();activeClass=key;const d=classes[key].data;
+ ["sc","st","sp","sr","hoursDay","b1","b2","b3"].forEach(id=>{if($(id).type==="checkbox")$(id).checked=!!d[id];else $(id).value=d[id]??0});
+ document.querySelectorAll("[data-class]").forEach(btn=>btn.classList.toggle("on",btn.dataset.class===key));
+ $("classDescription").textContent="Dados independentes de "+classes[key].label+".";update()}
+const dias=n=>fmt(n)+(n===1?" dia":" dias");
+function update(){
+ calc("l",xpLevel,num("lc"),num("lt"),num("lp"),num("lr"));
+ const a=num("sc"),b=num("st"),r=calc("s",xpSkill,a,b,num("sp"),num("sr")),daily=num("hoursDay");
+ if(r.blank)$("skillStatus").textContent="Preencha os dados para calcular.";
+ else if(b<a)$("skillStatus").textContent="O alvo precisa ser igual ou maior que a skill atual.";
+ else if(Number.isNaN(r.remaining))$("skillStatus").textContent="Confira o alvo da skill.";
+ else if(r.remaining===0)$("skillStatus").textContent="Meta alcançada ou sem XP restante.";
+ else if(r.effective<=0)$("skillStatus").textContent="Informe o XP por hora para estimar o tempo.";
+ else $("skillStatus").textContent="Progresso calculado para "+classes[activeClass].label+"."+(a<55&&b>=55?" O trajeto cruza o nível 55: estimativa com emenda, ainda sem validação com dados do jogo.":"");
+ $("sDays").textContent=r.blank||Number.isNaN(r.remaining)?"—":r.remaining===0?"0 dias":r.effective>0&&daily>0?dias(Math.ceil((r.remaining/r.effective)/daily)):"Defina horas por dia";
+ captureClass();
+}
+const TABS=[["pageLevel","tabLevel","level"],["pageSkill","tabSkill","skill"],["pageTreino","tabTreino","treino"],["pageListas","tabListas","listas"],["pageMarket","tabMarket","market"],["pageRevendedores","tabRevendedores","revendedores"],["pageInfo","tabInfo","info"],["pageEditor","tabEditor","editor"]];
+function showTab(which){TABS.forEach(([p,b,k])=>{$(p).classList.toggle("active",which===k);$(b).classList.toggle("on",which===k)})}
+TABS.forEach(([p,b,k])=>$(b).addEventListener("click",()=>showTab(k)));
+document.querySelectorAll("[data-class]").forEach(btn=>btn.addEventListener("click",()=>showClass(btn.dataset.class)));
+fields.forEach(id=>$(id).addEventListener("input",update));["b1","b2","b3"].forEach(id=>$(id).addEventListener("change",update));
+$("resetClass").addEventListener("click",()=>{classes[activeClass].data={sc:0,st:0,sp:0,sr:0,hoursDay:0,b1:false,b2:false,b3:false};showClass(activeClass,true)});
+
+/* ===== Catálogo e Treino ===== */
+const MOBS=[
+["Crab",1,20,5,"3-5",null,""],["Rat",1,25,8,"3-5",null,""],["Rat 2 (Grey Rat)",3,35,12,"4-6",null,""],
+["Crow",6,40,18,"6-10",null,""],["Wolf",9,50,27,"8-12",null,""],["Scorpion",12,50,30,"10-14",null,""],
+["Cobra",13,50,33,"10-14",null,""],["Worm",14,55,38,"10-14",null,""],["Goblin",15,60,45,"15-20",null,""],
+["Mummy",25,80,75,"15-29",36,""],["Pharaoh",35,100,113,"15-44",null,""],["Assassin",45,120,188,"25-70",71,""],
+["Yellow Assassin",50,140,240,"25-70",null,""],["Assassin Ninja",55,180,300,"35-75",null,""],["Zombie",65,200,300,"40-80",null,""],
+["Skeleton",75,300,375,"42-120",121,""],["Skeleton Archer",80,300,405,"52-130",null,""],["Skeleton Warrior",90,375,300,"?",null,"a"],
+["Vampire",100,450,375,"60-139",171,"a"],["Red Vampire",110,530,430,"76-150",null,"a"],["Drow Assassin",120,620,490,"82-160",221,"a"],
+["Drow Ranger",125,600,520,"91-169",null,"a"],["Drow Mage",130,600,550,"105-176",null,"a"],["Drow Fighter",135,680,580,"?",null,"a"],
+["Drow Sorceress",140,600,620,"?",null,"a"],["Lizard Warrior",150,680,640,"100-210",301,""],["Djinn",150,680,640,"100-210",null,""],
+["Lizard Archer",160,650,700,"100-230",null,""],["Lizard Shaman",170,600,740,"100-230",null,""],["Dead Eyes",170,600,640,"100-210",null,"x"],
+["Lizard Captain",180,815,770,"100-250",null,""],["Lizard High Shaman",190,null,null,"?",null,"n"],["Gargoyle",190,740,1200,"100-250",326,""],
+["Minotaur",225,4250,2500,"100-300",511,"m"],["Dragon Hatchling",240,10000,5500,"?",null,""],["Dragon",250,20000,11000,"?",null,""],
+["Minotaur 2",250,5000,3000,"100-320",601,"m"],["Minotaur 3",275,5750,3500,"?",691,"m"],["Dragon Warden",280,30000,17000,"?",null,""],
+["Ice Elemental",300,40000,26500,"?",null,""],["Ice Dragon",320,45000,31000,"?",null,""],["Yeti",350,null,null,"?",null,"n"],
+["Lava Golem",375,65000,64000,"?",null,"x"],["Orthrus",400,null,null,"?",null,"n"],["Demon",450,100000,250000,"?",null,""]
+];
+const WEAPONS=[
+["Training Dagger","melee",0,"5","Gear Merchant (1.000 gold)",""],
+["Golden Training Dagger","melee",0,"4,7,9,11,13","Gear Merchant (diamantes) / Demon Lv 450",""],
+["Dagger","melee",0,"15,17,19","Goblin Lv 15",""],
+["Short Sword","melee",25,"20,22,24","Gear Merchant (430 gold) / Mummy, Pharaoh, Assassin",""],
+["Sword","melee",75,"25,27,29","Gear Merchant (7.200 gold) / Zombie, Skeleton Warrior",""],
+["Broadsword","melee",125,"30,32,34,34+1","Drow Fighter Lv 135",""],
+["Lizard Slayer","melee",175,"35,37,39,41+1,43+2","Lizard Warrior Lv 150",""],
+["Gargoyle Slayer","melee",175,"35,37,39","Gargoyle Lv 190 / Djinn",""],
+["Minotaur Slayer","melee",275,"40+1,42+2,44+3","Minotaur Lv 225, 250 ou 275",""],
+["Dragon Slayer","melee",275,"40+1,42+2,44+3","Dragon / Dragon Warden",""],
+["Icy Broadsword","melee",375,"45+1,47+2,49+3","Não confirmado (a wiki diz ser idêntica à Lava Broadsword)","i"],
+["Lava Broadsword","melee",375,"45+1,47+2,49+3","Orthrus Lv 400",""],
+["Golden Broadsword","melee",450,"50+1,52+2,54+3,56+4,58+5,60+10","Demon Lv 450",""],
+["Training Bow","distance",0,"5","Gear Merchant (1.000 gold)",""],
+["Golden Training Bow","distance",0,"4,7,9,11,13","Gear Merchant (diamantes) / Demon Lv 450",""],
+["Bow","distance",0,"15,17,19","Goblin Lv 15",""],
+["Studded Bow","distance",25,"20,22,24","Gear Merchant (430 gold) / Mummy, Assassin",""],
+["Iron Bow","distance",75,"25,27,29","Skeleton Archer",""],
+["Drow Bow","distance",125,"30,32,34,34+1","Drow Ranger Lv 125",""],
+["Lizard Bow","distance",175,"35,37,39,41+1,43+2","Lizard Archer Lv 160",""],
+["Gargoyle Bow","distance",175,"35,37,39,41+1,43+2","Gargoyle Lv 190",""],
+["Dragon Bow","distance",275,"40+1,42+2,44+3,46+4,48+5","Dragon Lv 250",""],
+["Minotaur Bow","distance",275,"40+1,42+2,44+3,46+4,48+5","Minotaur Lv 225",""],
+["Icy Bow","distance",375,"45+1,47+2,49+3,51+4,53+5","Yeti Lv 350",""],
+["Golden Bow","distance",450,"50+1,52+2,54+3,56+4,58+5,60+10","Não informado",""],
+["Training Wand","magic",0,"5","Gear Merchant (1.000 gold)",""],
+["Golden Training Wand","magic",0,"4,7,9,11,13","Gear Merchant (diamantes) / Demon Lv 450",""],
+["Wooden Wand","magic",0,"15,17,19","Goblin Lv 15",""],
+["Novice Wand","magic",25,"20,22,24","Gear Merchant (430 gold) / Pharaoh, Assassin",""],
+["Priest Wand","magic",75,"25,27,29","Skeleton Lv 75",""],
+["Royal Priest Wand","magic",125,"30,32,34,34+1","Drow Mage / Drow Sorceress",""],
+["Shaman Wand","magic",175,"35,37,39,41+1,43+2","Lizard High Shaman Lv 190",""],
+["Gargoyle Wand","magic",175,"35,37,39,41+1,43+2","Gargoyle Lv 190 / Dead Eyes",""],
+["Dragon Wand","magic",275,"40+1,42+2,44+3","Dragon / Dragon Warden",""],
+["Minotaur Wand","magic",275,"40+1,42+2,44+3","Não confirmado (a wiki diz ser idêntica à Dragon Wand)","i"],
+["Icy Wand","magic",375,"45+1,47+2,49+3","Não confirmado (citada na wiki; valores iguais aos da Lava Broadsword)","i"],
+["Lava Wand","magic",375,"45+1,47+2,49+3","Não confirmado (citada na wiki; valores iguais aos da Lava Broadsword)","i"],
+["Golden Wand","magic",450,"50+1,52+2,54+3,56+4,58+5,60+10","Não informado",""]
+];
+const NOTAS={a:["†","EXP da wiki antiga; pode estar desatualizada."],x:["‡","A wiki traz valores diferentes entre páginas ou versões."],
+ n:["?","HP/EXP não encontrados nas fontes."],i:["~","Dados inferidos por equivalência; não confirmados."],
+ m:["§","Defesa vem da amostra do RucoyCalc; a wiki cita ~250 de defesa do jogador para treinar no Minotaur. Confirme no jogo."]};
+const CLS={melee:"Melee",distance:"Distance",magic:"Magic"};
+const X=n=>n==null?"—":fmt(n);
+const parseTiers=t=>t.split(",").map(v=>{const [a,b]=v.split("+");return{atk:+a,bonus:+(b||0)}});
+const MODOS={normal:{m:1,t:10},power:{m:1.5,t:38}};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const pct=v=>(v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
+function fillTiers(){
+ const i=$("twp").value;
+ if(i===""){$("ttier").innerHTML='<option value="">—</option>';return}
+ const c=$("tcls").value;
+ $("ttier").innerHTML=parseTiers(WEAPONS[i][3]).map((t,k)=>'<option value="'+k+'">Ataque '+t.atk+(t.bonus?" (+"+t.bonus+" "+CLS[c]+")":"")+'</option>').join("");
+}
+function fillWeapons(){
+ const c=$("tcls").value;
+ $("twp").innerHTML='<option value="">— escolha a arma —</option>'+WEAPONS.map((w,i)=>[w,i]).filter(([w])=>w[1]===c)
+  .map(([w,i])=>'<option value="'+i+'">'+w[0]+(w[2]?" · Lv "+w[2]:"")+'</option>').join("");
+ fillTiers();
+}
+function treino(){
+ const wi=$("twp").value,best=$("tBest"),body=$("tBody"),lvl=num("tlv"),sk0=num("tsk");
+ if(wi===""||(lvl===0&&sk0===0)){
+  best.textContent=wi===""?"Escolha uma arma e preencha level e skill para ver onde treinar.":"Preencha level e skill para ver onde treinar.";
+  body.innerHTML="";$("tUnknown").textContent="";return;
+ }
+ const w=WEAPONS[wi],t=parseTiers(w[3])[$("ttier").value||0]||parseTiers(w[3])[0],md=MODOS[$("tmode").value]||MODOS.normal;
+ const skill=sk0+num("teq")+t.bonus,crit=clamp(num("tcr"),0,100)/100,alvo=clamp(num("tef")||90,1,100)/100;
+ const min=md.m*(lvl/4+t.atk*skill/20),max=md.m*(lvl/4+t.atk*skill/10),avg=(min+max)/2;
+ const alvos=MOBS.filter(m=>m[5]!=null).map(m=>({n:m[0],l:m[1],d:m[5],h:m[2]}));
+ const dp=num("tdef");if(dp>0)alvos.push({n:"Personalizada",l:"—",d:dp,h:null});
+ const lin=alvos.map(a=>{const p=(()=>{const r=max-min,b=r<=0?(min>a.d?1:0):clamp((max-a.d)/r,0,1);return(1-crit)*b+crit})();
+  const e=1-Math.pow(1-p,md.t),liq=avg-a.d;
+  return{...a,p,e,ok:e>=alvo-1e-12,g:a.h!=null&&liq>0?Math.ceil(a.h/liq):null}});
+ lin.sort((a,b)=>a.ok!==b.ok?(a.ok?-1:1):(a.ok?b.d-a.d:b.e-a.e));
+ const top=lin.find(x=>x.ok);
+ let msg="Dano estimado: "+fmt(min)+"–"+fmt(max)+" ("+w[0]+", ataque "+t.atk+(t.bonus?" +"+t.bonus:"")+"). ";
+ msg+=top?"Melhor monstro com defesa conhecida: "+top.n+" (defesa "+fmt(top.d)+", eficiência "+pct(top.e)+").":"Nenhum monstro com defesa conhecida atinge a eficiência alvo.";
+ if(w[2]&&lvl<w[2])msg+=" Atenção: esta arma exige level "+w[2]+".";
+ best.textContent=msg;
+ body.innerHTML=lin.map((x,i)=>'<tr'+(top&&i===0?' class="best"':"")+'><td>'+x.n+'</td><td>'+x.l+'</td><td>'+fmt(x.d)+'</td><td>'+pct(x.p)+'</td><td class="'+(x.ok?"good":"low")+'">'+pct(x.e)+'</td><td>'+(x.g==null?"—":fmt(x.g))+'</td></tr>').join("");
+ const unk=MOBS.filter(m=>m[5]==null).length;
+ $("tUnknown").textContent=unk+" monstros da lista ainda não têm defesa conhecida e ficam fora da tabela. Use a defesa personalizada para testar um deles.";
+}
+$("tcls").addEventListener("change",()=>{fillWeapons();treino()});
+$("twp").addEventListener("change",()=>{fillTiers();treino()});
+["ttier","tmode"].forEach(id=>$(id).addEventListener("change",treino));
+["tlv","tsk","teq","tcr","tef","tdef"].forEach(id=>$(id).addEventListener("input",treino));
+
+/* ===== Dados dos chefes (normais e eventos) ===== */
+const CHEFES=[
+{o:1,n:"Goblin Lord",hp:80000,exp:50000,loc:"Goblin City (Goblins 3), geralmente numa das 4 casas ao sul.",aviso:"Não avisa no chat.",min:"Goblin",ouro:"≈ 50.000",drops:["Life Ring","Healer Glove (E/D)","Healer Belt"],obs:"Primeiro e mais fraco chefe."},
+{o:2,n:"Kamon the Cursed",hp:150000,exp:100000,loc:"Mummy 2 (2º andar da pirâmide), no fundo do mapa ou no canto superior direito.",aviso:"Não avisa no chat.",min:"—",ouro:"200.000",drops:["Soul Ring","Recovery Glove (E/D)","Recovery Belt","Healer Belt"],obs:"Fraco: muitos jogadores o matam sozinhos para farmar. Mais difícil de achar que o Goblin Lord."},
+{o:3,n:"Vampire King",hp:350000,exp:400000,loc:"Vampire 2: sob o portão que leva ao Vampire Farm, no extremo sul ou à esquerda da passagem.",aviso:"Avisa no chat (primeiro chefe a avisar).",min:"Vampire Prince",ouro:"?",drops:["Defense Ring","Melee Ring","Distance Ring","Magic Ring","Healer Helmet","Healer Armor","Healer Legs","Healer Belt"],obs:""},
+{o:4,n:"Drow Queen",hp:450000,exp:550000,loc:"Drow 2, sempre na sala do trono.",aviso:"Não informado.",min:"Drow Princess",ouro:"?",drops:["Defense Ring","Melee Ring","Distance Ring","Magic Ring","Recovery Helmet","Recovery Armor","Recovery Legs","Recovery Belt","Recovery Backpack","Healer Backpack"],obs:"Única chefe feminina. Fácil de achar."},
+{o:5,n:"General Krinok",hp:600000,exp:750000,loc:"Lizard 3. O mapa é enorme e ele pode nascer em qualquer ponto.",aviso:"Avisa no chat: “Something trembles in the lizard dungeons.” e depois “General Krinok has arrived at the lizard dungeons.”",min:"Lizard Major",ouro:"?",drops:["Superior Defense Ring","Superior Melee Ring","Superior Distance Ring","Superior Magic Ring","Recovery set (Ultra Rare)","Healer Helmet (Ultra Rare)","Healer Armor (Ultra Rare)"],obs:""},
+{o:6,n:"Goliath",hp:600000,exp:750000,loc:"Gargoyle 2. Área grande, mas costuma nascer num dos cantos do mapa.",aviso:"Não informado.",min:"Gargoyle",ouro:"?",drops:["Superior Defense Ring","Superior Melee Ring","Superior Distance Ring","Superior Magic Ring","Recovery set (Ultra Rare)","Healer set (Ultra Rare)","Healer Ring"],obs:""},
+{o:7,n:"Zarron Bravehorn",hp:2000000,exp:2500000,loc:"Mino 6.",aviso:"Avisa no chat: “The minotaurs are mobilizing, Zarron Bravehorn return is inevitable.”",min:"Minotaur",ouro:"?",drops:["Superior Defense Ring","Superior Melee Ring","Superior Distance Ring","Superior Magic Ring","Recovery set (Legendary)","Healer Helmet (Legendary)"],obs:"Muito rápido, com ataque em área forte e lacaios rápidos. Quase tão forte quanto o Cerberus."},
+{o:8,n:"Cerberus",hp:5000000,exp:4000000,loc:"Volcano 2. Área grande, difícil de adivinhar onde nasce.",aviso:"Não informado.",min:"—",ouro:"?",drops:["Superior Defense/Melee/Distance/Magic Ring","Defense/Melee/Distance/Magic Necklace","Superior Necklaces","Golden Glove E/D (Legendary)"],obs:"Último chefe fixo da wiki, sem contar os de evento."},
+{o:"★",n:"Slime Lord",hp:800000,exp:1000000,loc:"Superfície, em vários pontos (Dragons, Zombies, Desert, Goblins, Drow 1, Skell 2…).",aviso:"Não avisa no chat.",min:"Slime (invoca muitos)",ouro:"?",drops:["Swift Boots","Recovery Boots (Ultra Rare)","Healer Boots (Ultra Rare)"],obs:"Dá pouco dano, mas quase não leva dano: na prática exige muita gente."}
+];
+const EVENTOS={
+ pascoa:{nome:"Páscoa",bosses:[
+  {n:"Clyde Rabbit",hp:"?",exp:"?",loc:"Evento de Páscoa (abril). Local de nascimento não encontrado nas fontes.",aviso:"Não informado.",min:"Não informado.",drops:[],obs:"HP e EXP aparecem como ??? na wiki. O primeiro evento de Páscoa (atualização 1.25) foi de 24 de março a 11 de abril. Drops não encontrados."},
+  {n:"Bonnie Rabbit",hp:"?",exp:"?",loc:"Evento de Páscoa (abril). Local de nascimento não encontrado nas fontes.",aviso:"Não informado.",min:"Não informado.",drops:[],obs:"HP e EXP aparecem como ??? na wiki. Drops não encontrados."}
+ ]},
+ halloween:{nome:"Halloween",bosses:[
+  {n:"Haunted Willow",hp:"?",exp:"?",loc:"Pode nascer quase em qualquer lugar.",aviso:"Não avisa no chat.",min:"Haunted Sapling",drops:["Golden Helmet (Ultra Rare)","Golden Hood (Ultra Rare)","Golden Hat (Ultra Rare)","Golden Armor (Ultra Rare)","Golden Light Armor (Ultra Rare)","Golden Robe (Ultra Rare)","Boss Jewel"],obs:"Primeiro chefe com variação do Golden Set (Rusted Golden Set, raridade mítica). Exige muita gente."},
+  {n:"Wicked Pumpkin",hp:"?",exp:"?",loc:"Em 2022 nasceu em Desert, Goblins, Assassin Maze 1 (costuma ser puxado para a Town 1) e Crows. A wiki diz que os locais mudam entre edições.",aviso:"Não avisa no chat.",min:"Nenhum.",drops:["Boss Jewel"],obs:"Muito fraco e fácil de matar sozinho: se você o achar sem outros jogadores, dá para farmar os drops. Sem level definido. O Boss Jewel evolui equipamento de Rare para Mythic no Blacksmith (Town 2). Os demais drops não foram encontrados."},
+  {n:"La Calaca",hp:"?",exp:"?",loc:"Em 2022 nasceu em Drow 1, Skeleton 2, Zombie e Lizard 1 (na área alcançada pelo caminho dos Drow, antes do portal para a Town 2). Os locais mudam entre edições.",aviso:"Não avisa no chat.",min:"Skeleton Warrior",drops:["Golden Helmet (Ultra Rare)","Golden Hood (Ultra Rare)","Golden Hat (Ultra Rare)","Golden Armor (Ultra Rare)","Golden Light Armor (Ultra Rare)","Boss Jewel"],obs:"Um pouco mais forte que o Wicked Pumpkin, mas ainda dá para farmar sozinho com um personagem mais forte, se você o achar sem outros jogadores."}
+ ]},
+ natal:{nome:"Natal",bosses:[
+  {n:"Evil Snowman",hp:"?",exp:"?",loc:"Drow 1 (local de nascimento na wiki; pode aparecer em quase qualquer lugar).",aviso:"Não avisa no chat.",min:"Nenhum.",drops:["Recovery Glove E/D (Ultra Rare)","Recovery Legs (Ultra Rare)","Healer Legs (Ultra Rare)","Healer Belt (Ultra Rare)","Healer Boots (Ultra Rare)","Healer Backpack (Ultra Rare)","Golden Robe (Ultra Rare)"],obs:"O chefe mais fraco do evento: com level e atributos médios dá para derrotá-lo sem muita dificuldade."},
+  {n:"Evil Santa",hp:"?",exp:"?",loc:"Ice 1 (área aberta). Em edições antigas nascia na entrada dos Dragons.",aviso:"“There's a chilling wind disturbing in the north.” e, em seguida, uma mensagem dizendo que o Evil Santa chegou.",min:"Healer Elf",drops:["Recovery set (Legendary)","Healer set (Legendary)","Superior Healer Ring","Superior Healer Necklace","Superior Recovery Ring","Superior Recovery Necklace","Golden Armor (Legendary)","Golden Light Armor (Legendary)","Golden Robe (Legendary)"],obs:"O mais difícil do evento de Natal: exige muita gente."}
+ ]},
+ drakon:{nome:"Drakon (sazonal)",sazonal:true,bosses:[
+  {n:"Drakon The Devourer",hp:"?",exp:"?",loc:"Evento sazonal de setembro; a wiki cita 14 e 15 de setembro de 2024. Local não encontrado nas fontes.",aviso:"Não informado.",min:"Não informado.",drops:["Titan Legs (Lv 650, armadura 58, +2% de XP de Titan)"],obs:"Introduziu o Titan Set, o conjunto mais forte do jogo. Até a atualização 1.30.5 só existia a Titan Legs. Outros drops não encontrados."}
+ ]},
+ ratking:{nome:"Rat King (sazonal)",sazonal:true,bosses:[
+  {n:"Rat King",hp:"?",exp:"?",loc:"Evento sazonal. Local não encontrado nas fontes.",aviso:"Não informado.",min:"Não informado.",drops:[],obs:"Não encontrei dados deste chefe (HP, EXP, drops, aviso e datas)."}
+ ]},
+ korvark:{nome:"Korvark (sazonal)",sazonal:true,bosses:[
+  {n:"Korvark",hp:"?",exp:"?",loc:"Evento sazonal. Local não encontrado nas fontes.",aviso:"Não informado.",min:"Não informado.",drops:[],obs:"Não encontrei dados deste chefe (HP, EXP, drops, aviso e datas)."}
+ ]}
+};
+
+let lTipo="boss", lClasse="melee", lEvento="pascoa", lBossIdx=0;
+const slug=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const av=(kind,n)=>'<span class="av k-'+kind+'"><b>'+n.replace(/[^A-Za-z]/g,"").charAt(0).toUpperCase()+'</b><img src="img/'+kind+'/'+slug(n)+'.png" alt="" loading="lazy"></span>';
+const li=(kind,titulo,sub,det)=>'<div class="li"><button type="button" aria-expanded="false">'+av(kind,titulo)+'<span class="tt"><b>'+titulo+'</b><span>'+sub+'</span></span><span class="chev" aria-hidden="true">›</span></button><div class="det">'+det+'</div></div>';
+const kv=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':"";
+const tags=a=>'<div class="tags">'+a.map(x=>'<span class="tag">'+x+'</span>').join("")+'</div>';
+const bonusMax=t=>Math.max(...parseTiers(t).map(x=>x.bonus));
+const atkTxt=t=>{const a=parseTiers(t).map(x=>x.atk);const mn=Math.min(...a),mx=Math.max(...a),b=bonusMax(t);return(mn===mx?mn:mn+"–"+mx)+(b?" (+"+b+")":"")};
+
+function currentBossArray(){
+ if(lTipo==="boss") return CHEFES;
+ if(lTipo==="evento") return EVENTOS[lEvento].bosses;
+ return [];
+}
+function currentBoss(){
+ const arr=currentBossArray();
+ return arr[lBossIdx]||null;
+}
+function populateBossPicker(){
+ const arr=currentBossArray();
+ if(lBossIdx>=arr.length) lBossIdx=0;
+ $("bossPick").innerHTML=arr.map((b,i)=>'<option value="'+i+'">'+b.n+'</option>').join("");
+ $("bossPick").value=String(lBossIdx);
+}
+function renderBossInfo(b,evName){
+ if(!b) return "";
+ const hpStr=(typeof b.hp==="number")?fmt(b.hp):(b.hp||"?");
+ const expStr=(typeof b.exp==="number")?fmt(b.exp):(b.exp||"?");
+ const sub=(evName?"Evento · "+evName+" · ":"")+"HP "+hpStr+" · EXP "+expStr;
+ return '<div class="card"><div class="boss-head">'+av("boss",b.n)+
+   '<div><b>'+b.n+'</b><div class="hint">'+sub+'</div></div></div>'+
+   '<dl class="kv">'+
+    kv("Onde",b.loc)+
+    kv("Aviso no chat",b.aviso)+
+    kv("Lacaios",b.min)+
+    kv("Ouro",b.ouro)+
+    kv("Drops",b.drops&&b.drops.length?tags(b.drops):"")+
+    kv("Obs.",b.obs)+
+   '</dl></div>';
+}
+function updateBossSelection(){
+ const b=currentBoss();
+ if(!b){$("bossInfo").innerHTML="";return}
+ const evName=lTipo==="evento"?EVENTOS[lEvento].nome:null;
+ $("bossInfo").innerHTML=renderBossInfo(b,evName);
+ previsao();
+}
+
+function listas(){
+ const isBossMode=lTipo==="boss"||lTipo==="evento";
+ $("lClasse").hidden=lTipo!=="weapon";
+ $("lEvento").hidden=lTipo!=="evento";
+ $("bossPickWrap").hidden=!isBossMode;
+ $("searchWrap").hidden=isBossMode;
+ $("bossInfo").hidden=!isBossMode;
+ $("lPrev").hidden=!isBossMode;
+ $("lList").hidden=isBossMode;
+ $("lNotes").hidden=isBossMode;
+
+ if(isBossMode){
+  populateBossPicker();
+  updateBossSelection();
+  return;
+ }
+
+ const q=$("lq").value.trim().toLowerCase(),has=n=>n.toLowerCase().includes(q);
+ let html=[],notes="";
+ if(lTipo==="mob"){
+  html=MOBS.filter(m=>has(m[0])).map(m=>{
+   const obs=m[6]?NOTAS[m[6]][1]:"";
+   const btn=m[5]!=null?'<button type="button" class="act" data-act="def" data-d="'+m[5]+'">Usar defesa '+m[5]+' no Treino</button>':"";
+   return li("mob",m[0],"Lv "+m[1]+" · HP "+X(m[2])+" · EXP "+X(m[3]),
+    '<dl class="kv">'+kv("Level",m[1])+kv("HP",X(m[2]))+kv("EXP",X(m[3]))+kv("Ouro",m[4])+kv("Defesa",m[5]!=null?fmt(m[5])+" (amostra RucoyCalc)":"não conhecida")+kv("Obs.",obs)+'</dl>'+btn)});
+  notes="EXP até o nível 80 segue a versão mais recente da wiki; versões antigas trazem valores menores. Só 10 monstros têm defesa conhecida.";
+ }else{
+  html=WEAPONS.map((w,i)=>[w,i]).filter(([w])=>w[1]===lClasse&&has(w[0])).map(([w,i])=>{
+   const obs=w[5]?NOTAS[w[5]][1]:"";
+   return li("weapon",w[0],(w[2]?"Lv "+w[2]+" · ":"")+"Ataque "+atkTxt(w[3]),
+    '<dl class="kv">'+kv("Level",w[2]||"sem requisito")+kv("Raridades",tags(parseTiers(w[3]).map(t=>t.atk+(t.bonus?" +"+t.bonus:""))))+kv("Origem",w[4])+kv("Obs.",obs)+'</dl>'+
+    '<button type="button" class="act" data-act="wp" data-i="'+i+'">Usar esta arma no Treino</button>')});
+  notes="“+N” é o bônus de skill da raridade. Ataques mais altos de cada arma podem exigir forja; a wiki diverge sobre quantas raridades existem. Armas sem dados confirmados trazem um aviso nos detalhes.";
+ }
+ $("lList").innerHTML=html.join("")||'<div class="note">Nada encontrado.</div>';
+ $("lCount").textContent=html.length+(html.length===1?" item":" itens")+" · toque para abrir";
+ $("lNotes").textContent=notes;
+}
+function segClick(id,cb){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ [...$(id).children].forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset.v)})}
+segClick("lTipo",v=>{lTipo=v;lBossIdx=0;listas()});
+segClick("lClasse",v=>{lClasse=v;listas()});
+segClick("lEvento",v=>{lEvento=v;lBossIdx=0;listas()});
+$("bossPick").addEventListener("change",()=>{lBossIdx=+$("bossPick").value;updateBossSelection()});
+$("lq").addEventListener("input",listas);
+$("lList").addEventListener("click",e=>{
+ const a=e.target.closest("[data-act]");
+ if(a){
+  if(a.dataset.act==="def"){$("tdef").value=a.dataset.d}
+  else{const i=+a.dataset.i;$("tcls").value=WEAPONS[i][1];fillWeapons();$("twp").value=String(i);fillTiers()}
+  showTab("treino");treino();window.scrollTo({top:0});return;
+ }
+ const h=e.target.closest(".li>button");
+ if(h){const box=h.parentElement;const open=box.classList.toggle("open");h.setAttribute("aria-expanded",open)}
+});
+document.addEventListener("error",e=>{if(e.target&&e.target.tagName==="IMG"&&e.target.closest(".av"))e.target.remove()},true);
+
+/* ===== Previsão de chefe (por chefe) ===== */
+const SERV_ALL=[];[["N",6],["S",8],["E",6],["A",4]].forEach(([l,n])=>{for(let i=1;i<=n;i++)SERV_ALL.push(l+i)});
+const REGIAO={N:"North America",S:"South America",E:"Europe",A:"Asia"};
+const srvName=c=>REGIAO[c[0]]+" "+c.slice(1);
+const PVs={};
+function pvGet(sl){if(!PVs[sl])PVs[sl]={size:7,ready:false,setup:[],P:[],Q:[],hist:[],log:[]};return PVs[sl]}
+function curPV(){const b=currentBoss();if(!b)return {size:7,ready:false,setup:[],P:[],Q:[],hist:[],log:[]};return pvGet(slug(b.n))}
+function pvSaveAll(){try{localStorage.setItem("rubyPrevisaoV2",JSON.stringify(PVs))}catch(e){}}
+function pvLoadAll(){
+ try{
+  const o=JSON.parse(localStorage.getItem("rubyPrevisaoV2")||"{}");
+  if(!o||typeof o!=="object")return;
+  for(const k in o){
+   const v=o[k];
+   if(!v||(v.size!==7&&v.size!==8)||![v.P,v.Q,v.setup,v.hist,v.log].every(Array.isArray))continue;
+   const todos=[...v.P,...v.Q];
+   const ok=v.ready?(todos.length===24&&new Set(todos).size===24&&todos.every(c=>SERV_ALL.includes(c))):(v.setup.every(c=>SERV_ALL.includes(c))&&new Set(v.setup).size===v.setup.length);
+   if(ok)PVs[k]=v;
+  }
+ }catch(e){}
+}
+function pvSnap(PV){PV.hist.push(JSON.stringify({size:PV.size,ready:PV.ready,setup:PV.setup,P:PV.P,Q:PV.Q}));if(PV.hist.length>30)PV.hist.shift()}
+function pvLog(PV,m){PV.log.unshift(m);if(PV.log.length>8)PV.log.length=8}
+function pvTap(c){
+ const PV=curPV();
+ pvSnap(PV);
+ if(!PV.ready){
+  if(PV.setup.includes(c)){PV.hist.pop();return}
+  PV.setup.push(c);
+  if(PV.setup.length>=24-PV.size){
+   PV.Q=PV.setup.slice(0,24-PV.size);
+   PV.P=SERV_ALL.filter(x=>!PV.Q.includes(x));
+   PV.setup=[];PV.ready=true;
+   pvLog(PV,"Lista montada com "+PV.P.length+" prováveis.");
+  }
+ }else if(PV.P.includes(c)){
+  PV.P=PV.P.filter(x=>x!==c);PV.Q.push(c);
+  const subiu=[];while(PV.P.length<PV.size&&PV.Q.length){const x=PV.Q.shift();PV.P.push(x);subiu.push(x)}
+  pvLog(PV,c+" morreu: foi para o fim da fila e "+subiu.join(", ")+" subiu para os prováveis.");
+ }else{
+  PV.Q=PV.Q.filter(x=>x!==c);PV.Q.push(c);
+  pvLog(PV,c+" morreu fora dos prováveis: foi para o fim da fila (a previsão errou).");
+ }
+ pvSaveAll();previsao();
+}
+function previsao(){
+ const PV=curPV();
+ [...$("pSize").children].forEach(b=>b.classList.toggle("on",+b.dataset.v===PV.size));
+ $("pSetup").hidden=PV.ready;
+ $("pMain").hidden=!PV.ready;
+ const chip=(c,cls,extra)=>'<button type="button" class="srv '+cls+'" data-c="'+c+'" aria-label="'+srvName(c)+'">'+extra+'</button>';
+ if(!PV.ready){
+  const alvo=24-PV.size;
+  $("pSetupInfo").textContent="Toque nos servidores na ordem em que os chefes morreram. Registrados: "+PV.setup.length+" de "+alvo+". Quando chegar em "+alvo+", os "+PV.size+" restantes viram os prováveis.";
+  $("pSetupGrid").innerHTML=SERV_ALL.map(c=>{const k=PV.setup.indexOf(c);return chip(c,k>=0?"done":"",c+(k>=0?"<small>"+(k+1)+"</small>":""))}).join("");
+ }else{
+  $("pPGrid").innerHTML=PV.P.map((c,k)=>chip(c,"p",PV.size===8&&k===7?"("+c+")":c)).join("");
+  $("pQGrid").innerHTML=PV.Q.map((c,k)=>chip(c,k===0?"q next":"q",c)).join("");
+ }
+ $("pUndo").disabled=!PV.hist.length;
+ $("pLog").hidden=!PV.log.length;
+ $("pLog").innerHTML=PV.log.map(m=>"<div>"+m+"</div>").join("");
+}
+segClick("pSize",v=>{
+ const novo=+v,PV=curPV();
+ if(novo===PV.size)return;
+ pvSnap(PV);
+ if(PV.ready){
+  if(novo===8&&PV.Q.length){PV.P.push(PV.Q.shift())}
+  else if(novo===7&&PV.P.length>7){PV.Q.unshift(PV.P.pop())}
+ }
+ PV.size=novo;
+ if(!PV.ready&&PV.setup.length>=24-novo){
+  PV.Q=PV.setup.slice(0,24-novo);
+  PV.P=SERV_ALL.filter(x=>!PV.Q.includes(x));
+  PV.setup=[];PV.ready=true;
+  pvLog(PV,"Lista montada com "+PV.P.length+" prováveis.");
+ }
+ pvSaveAll();previsao();
+});
+$("lPrev").addEventListener("click",e=>{const b=e.target.closest(".srv");if(b)pvTap(b.dataset.c)});
+$("pUndo").addEventListener("click",()=>{
+ const PV=curPV();
+ const h=PV.hist.pop();if(!h)return;
+ Object.assign(PV,JSON.parse(h));
+ pvLog(PV,"Última ação desfeita.");
+ pvSaveAll();previsao();
+});
+let pvArm=null;
+$("pReset").addEventListener("click",()=>{
+ const b=$("pReset"),PV=curPV();
+ if(!pvArm){b.textContent="Toque de novo para apagar";pvArm=setTimeout(()=>{pvArm=null;b.textContent="Reiniciar"},4000);return}
+ clearTimeout(pvArm);pvArm=null;b.textContent="Reiniciar";
+ PV.size=PV.size;PV.ready=false;PV.setup=[];PV.P=[];PV.Q=[];PV.hist=[];PV.log=[];
+ pvLog(PV,"Lista reiniciada.");
+ pvSaveAll();previsao();
+});
+pvLoadAll();
+
+
+/* ===== Ruby Market: interface somente leitura, preparada para ingestão automática ===== */
+const MK_KEY="rubyMarketAutoV2"; let mkData=[];
+const mkMoney=(n,c)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:c||"BRL"}).format(Number(n)||0);
+function mkEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mkRender(){const c=$("mkCurrency").value;const recent=mkData.filter(x=>Date.now()-Number(x.at)<=3600000&&x.currency===c);const units=recent.map(x=>Number(x.unit)).filter(Number.isFinite).sort((a,b)=>a-b);const totals=recent.map(x=>Number(x.total)).filter(Number.isFinite);const avg=units.length?units.reduce((a,b)=>a+b,0)/units.length:null;const med=units.length?(units.length%2?units[(units.length-1)/2]:(units[units.length/2-1]+units[units.length/2])/2):null;const tavg=totals.length?totals.reduce((a,b)=>a+b,0)/totals.length:null;
+ $("mkAvg").textContent=avg===null?"—":mkMoney(avg,c);$("mkTotalAvg").textContent=tavg===null?"—":mkMoney(tavg,c);$("mkMedian").textContent=med===null?"—":mkMoney(med,c);$("mkRange").textContent=units.length?mkMoney(units[0],c)+" / "+mkMoney(units.at(-1),c):"—";$("mkCount").textContent=String(mkData.filter(x=>x.currency===c).length);$("mkHour").textContent=String(recent.length);
+ $("mkRows").innerHTML=mkData.filter(x=>x.currency===c).slice(0,200).map(x=>`<tr><td>${new Date(x.at).toLocaleString("pt-BR")}</td><td>${Number(x.qty).toLocaleString("pt-BR")}</td><td>${mkMoney(x.total,c)}</td><td><b>${mkMoney(x.unit,c)}</b></td><td>${c}</td></tr>`).join("")||'<tr><td colspan="5" style="text-align:center">Nenhum dado recebido do coletor ainda</td></tr>';
+}
+$("mkCurrency").addEventListener("change",mkRender);
+// Supabase Edge Function: market-prices deve retornar {sales:[{at,qty,total,unit,currency}]}
+const MK_ENDPOINT = "https://mfdvcmconbisbnawscdn.supabase.co/functions/v1/market-prices";
+function mkTimestamp(value){
+ const n=Number(value);
+ if(Number.isFinite(n)&&String(value).trim()!=="") return n<1e12?n*1000:n;
+ const parsed=Date.parse(value);
+ return Number.isFinite(parsed)?parsed:NaN;
+}
+async function mkFetchAutomatic(){
+ const status=$("mkStatus");
+ status.textContent="Conectando ao Supabase…";
+ try{
+  const r=await fetch(MK_ENDPOINT,{method:"GET",headers:{Accept:"application/json"},cache:"no-store"});
+  const body=await r.text();
+  if(!r.ok) throw new Error("HTTP "+r.status+(body?" · "+body.slice(0,180):""));
+  let d;
+  try{d=JSON.parse(body)}catch(e){throw new Error("A função respondeu, mas não enviou JSON válido.")}
+  if(!d||!Array.isArray(d.sales)) throw new Error("Resposta recebida, mas o campo sales não existe ou não é uma lista.");
+  mkData=d.sales.map(x=>({...x,_at:mkTimestamp(x.at)})).filter(x=>
+   Number.isFinite(x._at)&&Number(x.qty)>0&&Number.isFinite(Number(x.unit))&&["BRL","USD"].includes(x.currency)
+  ).sort((a,b)=>b._at-a._at);
+  status.textContent=mkData.length
+   ?"Supabase conectado · "+mkData.length+" registros válidos · atualizado às "+new Date().toLocaleTimeString("pt-BR")
+   :"Supabase respondeu corretamente · nenhuma venda válida retornada ainda.";
+ }catch(e){
+  mkData=[];
+  status.textContent="Falha ao conectar ao Supabase: "+(e&&e.message?e.message:"erro desconhecido")+". Verifique a função, permissões e CORS.";
+ }
+ mkRender();
+}
+mkFetchAutomatic();setInterval(mkFetchAutomatic,60000);
+/* ===== Revendedores: sincronização Supabase + Storage ===== */
+const RV_SUPABASE_URL="https://mfdvcmconbisbnawscdn.supabase.co";
+// Cole aqui somente a chave publicável/anon do Supabase. Nunca use service_role no navegador.
+const RV_SUPABASE_ANON_KEY="sb_publishable_jh9PU9_7upmMA_duaFdc2Q_MgDqLcxZ";
+const RV_KEY="rubyResellerAdsV1";let rvAds=[];let rvClient=null;let rvUser=null;let rvReady=false;
+try{const old=JSON.parse(localStorage.getItem(RV_KEY)||"[]");if(Array.isArray(old))rvAds=old.filter(a=>a&&typeof a==="object")}catch(e){}
+function rvNote(t,erro){const n=$("rvNotice");n.textContent=t;n.style.color=erro?"#ff9db0":""}
+function rvLocalSave(){try{localStorage.setItem(RV_KEY,JSON.stringify(rvAds));return true}catch(e){return false}}
+const rvOkImg=u=>typeof u==="string"&&(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)||/^https:\/\//.test(u));
+function rvRender(){$("rvCount").textContent=rvAds.length+(rvAds.length===1?" anúncio":" anúncios");$("rvListings").innerHTML=rvAds.map(a=>`<div class="card" style="min-width:0">${rvOkImg(a.image)?`<img src="${a.image}" alt="Imagem de ${mkEsc(a.name)}" style="width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-bottom:10px"/>`:""}<h3 style="margin:0 0 6px">${mkEsc(a.name)}</h3><div class="hint">Vendedor: ${mkEsc(a.seller)}</div><b style="display:block;margin:8px 0">${mkMoney(a.price,a.currency)}</b><p style="white-space:pre-wrap;overflow-wrap:anywhere">${mkEsc(a.desc)}</p>${a.owner_id&&rvUser&&a.owner_id===rvUser.id?`<button class="reset" data-rvdel="${mkEsc(a.id)}" type="button">Excluir meu anúncio</button>`:""}</div>`).join("")||'<div class="note">Nenhum anúncio publicado ainda.</div>'}
+function rvImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=900,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL("image/jpeg",.78))};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Imagem inválida"))};img.src=url})}
+function rvDataUrlBlob(data){const parts=data.split(","),mime=parts[0].match(/:(.*?);/)[1],bin=atob(parts[1]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
+async function rvConnect(){if(!window.supabase||RV_SUPABASE_ANON_KEY.startsWith("COLE_")){rvNote("Falta configurar a chave publicável do Supabase para ativar a sincronização.",true);rvRender();return}try{rvClient=window.supabase.createClient(RV_SUPABASE_URL,RV_SUPABASE_ANON_KEY);let {data,error}=await rvClient.auth.getSession();if(error)throw error;if(!data.session){const signed=await rvClient.auth.signInAnonymously();if(signed.error)throw signed.error;data={session:signed.data.session}}rvUser=data.session.user;rvReady=true;await rvLoad();rvNote("Sincronização ativa · anúncios e imagens compartilhados entre aparelhos.");}catch(e){rvReady=false;rvNote("Não foi possível conectar: "+(e.message||"verifique Auth, tabela e Storage no Supabase."),true);}}
+async function rvLoad(){if(!rvReady)return;const {data,error}=await rvClient.from("reseller_ads").select("id,owner_id,title,seller,price,currency,description,image_path,created_at").order("created_at",{ascending:false}).limit(100);if(error)throw error;rvAds=(data||[]).map(a=>({...a,name:a.title,desc:a.description,image:a.image_path?rvClient.storage.from("reseller-images").getPublicUrl(a.image_path).data.publicUrl:""}));rvRender()}
+async function rvPublishRemote(ad,imageData){const id=crypto.randomUUID(),path=rvUser.id+"/"+id+".jpg",blob=rvDataUrlBlob(imageData);const up=await rvClient.storage.from("reseller-images").upload(path,blob,{contentType:"image/jpeg",upsert:false});if(up.error)throw up.error;const row={id,owner_id:rvUser.id,title:ad.name,seller:ad.seller,price:ad.price,currency:ad.currency,description:ad.desc,image_path:path};const ins=await rvClient.from("reseller_ads").insert(row);if(ins.error){await rvClient.storage.from("reseller-images").remove([path]);throw ins.error}}
+$("rvPublish").addEventListener("click",async()=>{const name=$("rvName").value.trim(),seller=$("rvSeller").value.trim(),price=Number($("rvPrice").value),desc=$("rvDesc").value.trim(),file=$("rvImage").files[0];if(!name||!seller||!desc||!Number.isFinite(price)||price<=0||!file){rvNote("Preencha título, vendedor, preço, descrição e selecione uma imagem.",true);return}if(!file.type.startsWith("image/")){rvNote("Selecione um arquivo de imagem.",true);return}if(file.size>8*1024*1024){rvNote("A imagem deve ter no máximo 8 MB.",true);return}if(!rvReady){rvNote("A sincronização ainda não está configurada. Conecte o Supabase antes de publicar.",true);return}const btn=$("rvPublish");btn.disabled=true;btn.textContent="Enviando anúncio…";try{const image=await rvImage(file),ad={name,seller,price,currency:$("rvCurrency").value,desc};await rvPublishRemote(ad,image);await rvLoad();["rvName","rvSeller","rvPrice","rvDesc"].forEach(id=>$(id).value="");$("rvImage").value="";rvNote("Anúncio publicado e sincronizado com todos os aparelhos!")}catch(e){rvNote("Falha ao publicar: "+(e.message||"verifique as permissões do Supabase."),true)}finally{btn.disabled=false;btn.textContent="Publicar anúncio"}});
+$("rvListings").addEventListener("click",async e=>{const b=e.target.closest("[data-rvdel]");if(!b||!rvReady)return;const ad=rvAds.find(a=>String(a.id)===b.dataset.rvdel);if(!ad||ad.owner_id!==rvUser.id)return;b.disabled=true;const del=await rvClient.from("reseller_ads").delete().eq("id",ad.id).eq("owner_id",rvUser.id);if(del.error){rvNote("Não foi possível excluir: "+del.error.message,true);b.disabled=false;return}if(ad.image_path){const rm=await rvClient.storage.from("reseller-images").remove([ad.image_path]);if(rm.error)rvNote("Anúncio excluído; a imagem antiga não pôde ser removida.",true)}await rvLoad();rvNote("Seu anúncio foi excluído.")});
+rvRender();rvConnect();
+// Atualiza a lista periodicamente e ao voltar para a aba/janela.
+setInterval(()=>{if(rvReady)rvLoad().catch(e=>rvNote("Erro ao atualizar anúncios: "+e.message,true))},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&rvReady)rvLoad().catch(()=>{})});
+
+fillWeapons();treino();listas();
+update();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})})}
+
+// Editor modular local: rascunhos e histórico permanecem neste navegador.
+(()=>{
+ const $e=id=>document.getElementById(id), storeKey='ruby_editor_v1';
+ const pageMods=[['pageLevel','Início / Level'],['pageSkill','Skills'],['pageTreino','Treino'],['pageListas','Listas'],['pageMarket','Market'],['pageRevendedores','Revendedores'],['pageInfo','Ajuda']];
+ const modules=[...pageMods.map(([id,label])=>({id,label,type:'page'})),{id:'__style',label:'Estilos (CSS)',type:'style'},{id:'__script',label:'Lógica (JavaScript)',type:'script'}];
+ const names=Object.fromEntries(modules.map(m=>[m.id,m.label]));
+ let saved={}; try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
+ const original={};
+ pageMods.forEach(([id])=>{const el=document.getElementById(id);if(el)original[id]=el.innerHTML});
+ original.__style=document.querySelector('style')?.textContent||'';
+ original.__script=[...document.scripts].find(x=>!x.src)?.textContent||'';
+ const select=$e('edModule'); modules.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(saved.names?.[m.id]||m.label);select.appendChild(o)});
+ function getCode(id){return Object.prototype.hasOwnProperty.call(saved.code||{},id)?saved.code[id]:original[id]||''}
+ function refreshNames(){[...select.options].forEach(o=>o.textContent=saved.names?.[o.value]||names[o.value]);pageMods.forEach(([pid,label])=>{const b=document.getElementById('tab'+({pageLevel:'Level',pageSkill:'Skill',pageTreino:'Treino',pageListas:'Listas',pageMarket:'Market',pageRevendedores:'Revendedores',pageInfo:'Info'}[pid]));if(b)b.textContent=saved.names?.[pid]||label});const id=select.value;$e('edRename').value=saved.names?.[id]||names[id]||''}
+ function history(){const id=select.value, arr=(saved.history||{})[id]||[], h=$e('edHistory');h.innerHTML='';if(!arr.length){h.add(new Option('Nenhuma versão salva',''));return}arr.slice().reverse().forEach((v,i)=>h.add(new Option(new Date(v.at).toLocaleString('pt-BR')+' · versão '+(arr.length-i),String(arr.length-1-i))))}
+ function load(){const id=select.value;$e('edCode').value=getCode(id);refreshNames();history();$e('edStatus').textContent='Editando: '+(saved.names?.[id]||names[id]);}
+ function persist(){try{localStorage.setItem(storeKey,JSON.stringify(saved));return true}catch(e){$e('edStatus').textContent='Não foi possível salvar: armazenamento do navegador cheio.';return false}}
+ function currentDoc(){const d=document.documentElement.cloneNode(true);const id=select.value,code=$e('edCode').value;
+  if(modules.find(m=>m.id===id)?.type==='page'){const el=d.querySelector('#'+id);if(el)el.innerHTML=code}
+  if(id==='__style'){const st=d.querySelector('style');if(st)st.textContent=code}
+  if(id==='__script'){const sc=[...d.querySelectorAll('script')].find(x=>!x.src);if(sc)sc.textContent=code}
+  for(const m of modules){if(m.type==='page'&&Object.prototype.hasOwnProperty.call(saved.code||{},m.id)){const el=d.querySelector('#'+m.id);if(el)el.innerHTML=saved.code[m.id]}}
+  if(saved.code?.__style){const st=d.querySelector('style');if(st)st.textContent=saved.code.__style}
+  if(saved.code?.__script){const sc=[...d.querySelectorAll('script')].find(x=>!x.src);if(sc)sc.textContent=saved.code.__script}
+  pageMods.forEach(([pid,label])=>{const bid=({pageLevel:'tabLevel',pageSkill:'tabSkill',pageTreino:'tabTreino',pageListas:'tabListas',pageMarket:'tabMarket',pageRevendedores:'tabRevendedores',pageInfo:'tabInfo'}[pid]);const b=d.querySelector('#'+bid);if(b)b.textContent=saved.names?.[pid]||label});
+  return '<!DOCTYPE html>\n'+d.outerHTML;
+ }
+ select.addEventListener('change',load);
+ function saveCurrentDraft(){const id=select.value,code=$e('edCode').value,name=$e('edRename').value.trim()||names[id];saved.code=saved.code||{};saved.names=saved.names||{};saved.history=saved.history||{};saved.code[id]=code;saved.names[id]=name;saved.history[id]=saved.history[id]||[];saved.history[id].push({at:Date.now(),code,name});saved.history[id]=saved.history[id].slice(-20);if(persist()){refreshNames();history();$e('edStatus').textContent='Rascunho salvo neste navegador.';return true}return false}
+ $e('edSave').addEventListener('click',saveCurrentDraft);
+ // Publicação protegida: credenciais privadas permanecem no servidor Netlify.
+ const adminClient=window.supabase.createClient(RV_SUPABASE_URL,RV_SUPABASE_ANON_KEY,{auth:{storageKey:'ruby-admin-auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+ let adminReady=false,remoteSha=null;
+ const adminStatus=(msg,bad=false)=>{$e('edAdminStatus').textContent=msg;$e('edAdminStatus').style.color=bad?'#ff8f9c':''};
+ async function adminRequest(method='GET',payload=null){const {data,error}=await adminClient.auth.getSession();if(error)throw error;if(!data.session)throw new Error('Entre novamente na conta administradora.');const res=await fetch('/.netlify/functions/ruby-admin',{method,headers:{Authorization:'Bearer '+data.session.access_token,...(payload?{'Content-Type':'application/json'}:{})},body:payload?JSON.stringify(payload):undefined});const out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||'Falha ao falar com o servidor.');return out}
+ async function refreshAdmin(){try{const {data,error}=await adminClient.auth.getSession();if(error)throw error;if(!data.session){adminReady=false;remoteSha=null;updateAdminControls();return}const info=await adminRequest('GET');remoteSha=info.sha;adminReady=true;adminStatus('Administrador autenticado · publicação conectada.');updateAdminControls()}catch(e){adminReady=false;remoteSha=null;updateAdminControls();adminStatus(e.message,true)}}
+ function updateAdminControls(){$e('edAdminLogin').hidden=adminReady;$e('edAdminLogout').hidden=!adminReady;$e('edPublish').disabled=!adminReady;$e('edAdminEmail').disabled=adminReady;$e('edAdminPassword').disabled=adminReady}
+ $e('edAdminLogin').addEventListener('click',async()=>{const email=$e('edAdminEmail').value.trim(),password=$e('edAdminPassword').value;if(!email||!password){adminStatus('Informe e-mail e senha.',true);return}const b=$e('edAdminLogin');b.disabled=true;b.textContent='Verificando…';try{const {data,error}=await adminClient.auth.signInWithPassword({email,password});if(error)throw error;$e('edAdminPassword').value='';const info=await adminRequest('GET');remoteSha=info.sha;adminReady=true;adminStatus('Login confirmado · você pode publicar.');updateAdminControls()}catch(e){await adminClient.auth.signOut();adminReady=false;updateAdminControls();adminStatus(e.message,true)}finally{b.disabled=false;b.textContent='Entrar'}});
+ $e('edAdminLogout').addEventListener('click',async()=>{await adminClient.auth.signOut();adminReady=false;remoteSha=null;updateAdminControls();adminStatus('Sessão encerrada.')});
+ $e('edPublish').addEventListener('click',async()=>{if(!adminReady)return;if(!saveCurrentDraft())return;const b=$e('edPublish');b.disabled=true;b.textContent='Publicando…';try{if(!remoteSha)remoteSha=(await adminRequest('GET')).sha;const result=await adminRequest('POST',{html:currentDoc(),sha:remoteSha});remoteSha=result.sha;adminStatus('Publicado! Commit '+String(result.commit||'').slice(0,7)+' · o Netlify iniciará o deploy automaticamente.');$e('edStatus').textContent='Versão enviada ao GitHub e publicada no fluxo de deploy.'}catch(e){adminStatus(e.message,true)}finally{b.textContent='Publicar no site';updateAdminControls()}});
+ updateAdminControls();refreshAdmin();
+ $e('edRestore').addEventListener('click',()=>{$e('edCode').value=original[select.value]||'';$e('edStatus').textContent='Código original carregado. Clique em Salvar rascunho para guardar.'});
+ $e('edRestoreHistory').addEventListener('click',()=>{const arr=(saved.history||{})[select.value]||[],v=arr[Number($e('edHistory').value)];if(v){$e('edCode').value=v.code;$e('edRename').value=v.name||names[select.value];$e('edStatus').textContent='Versão carregada no editor. Salve para manter.'}});
+ $e('edPreview').addEventListener('click',()=>{const id=select.value,mod=modules.find(m=>m.id===id),css=(saved.code?.__style||original.__style),pageId=mod?.type==='page'?id:'pageLevel',markup=mod?.type==='page'?$e('edCode').value:(saved.code?.[pageId]||original[pageId]||''),body=mod?.type==='script'?'<pre style="white-space:pre-wrap">'+$e('edCode').value.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre>':markup,style=mod?.type==='style'?$e('edCode').value:css;$e('edFrame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+style+'</style></head><body>'+body+'</body></html>';$e('edStatus').textContent='Prévia isolada do módulo (sem executar o JavaScript da Ruby).'});
+ $e('edExport').addEventListener('click',()=>{const blob=new Blob([currentDoc()],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ruby-index-atualizado.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$e('edStatus').textContent='HTML exportado. Para publicar, substitua o index.html no deploy do site.'});
+ const btn=$e('tabEditor');btn.addEventListener('click',load);
+ // O editor usa o mesmo sistema de navegação dos outros módulos.
+ load();
+})();
+
+</script></body></html>

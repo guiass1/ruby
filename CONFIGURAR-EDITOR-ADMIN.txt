@@ -1,41 +1,19 @@
-CONFIGURAÇÃO DO EDITOR ADMINISTRATIVO DA RUBY
+RUBY — EDITOR ADMINISTRATIVO
 
-O editor agora consegue enviar o index.html ao GitHub por uma função privada do Netlify. O token do GitHub fica somente nas variáveis privadas do servidor; nunca cole tokens neste arquivo, no HTML ou no chat.
+Este pacote inclui o site, o editor com publicação administrativa e a função privada do Netlify.
 
-1) GitHub
-- Crie um Fine-grained personal access token em GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens.
-- Repository access: Only select repositories > guiass1/ruby.
-- Repository permissions: Contents = Read and write; Metadata = Read-only.
-- Gere o token e copie-o diretamente para a variável GITHUB_TOKEN no Netlify. Não o compartilhe.
+NETLIFY — variáveis de ambiente (Production/Live):
+SUPABASE_URL = URL do projeto Supabase
+SUPABASE_ANON_KEY = chave publicável/anon do Supabase
+ADMIN_EMAIL = e-mail exato da conta administradora do Supabase Auth
+GITHUB_TOKEN = Fine-grained token do GitHub
+GITHUB_REPO = guiass1/ruby
+GITHUB_BRANCH = main
 
-2) Supabase
-- Em Authentication > Users, crie/confirme uma conta de e-mail e senha para o administrador.
-- O e-mail precisa ser exatamente o mesmo definido em ADMIN_EMAIL.
-- A conta deve estar habilitada para login por senha (Email provider).
-- Use a URL e a chave publicável/anon já usadas pela Ruby; não use service_role.
+O token GitHub deve ter acesso somente ao repositório guiass1/ruby, com Contents: Read and write e Metadata: Read-only. Não coloque o token no HTML nem compartilhe com ninguém.
 
-3) Netlify
-No site da Ruby, abra Site configuration > Environment variables (ou Variables) e adicione:
-- SUPABASE_URL = URL do projeto Supabase
-- SUPABASE_ANON_KEY = chave publicável/anon do projeto
-- ADMIN_EMAIL = e-mail da conta administradora do Supabase
-- GITHUB_TOKEN = Fine-grained token criado acima
-- GITHUB_REPO = guiass1/ruby
-- GITHUB_BRANCH = main
+SUPABASE: crie/confirme em Authentication > Users uma conta de e-mail e senha. O e-mail deve coincidir com ADMIN_EMAIL. Use a chave publicável/anon, nunca service_role.
 
-4) Deploy
-- Salve as variáveis e faça um novo deploy (Clear cache não é necessário).
-- O repositório precisa estar conectado ao site Netlify para que um commit em main dispare o deploy automaticamente.
-- Se o site ainda for publicado manualmente, conecte-o ao repositório guiass1/ruby e à branch main em Site configuration > Build & deploy.
+DEPLOY: publique a pasta do projeto na Netlify com a configuração netlify.toml incluída. O site publica a partir de www e a função fica em netlify/functions.
 
-5) Uso
-- Abra a aba Editor da Ruby.
-- Entre com o e-mail e a senha do administrador.
-- Edite um módulo, clique em Salvar rascunho e depois em Publicar no site.
-- A publicação envia todas as alterações salvas no editor, não apenas a aba selecionada.
-- A sessão administrativa usa um armazenamento separado e não interfere na sessão anônima usada pelos anúncios de revendedores.
-
-SEGURANÇA
-- Nunca coloque GITHUB_TOKEN, senha ou SUPABASE_SERVICE_ROLE_KEY no navegador.
-- Restrinja o token ao repositório ruby e às permissões indicadas.
-- Somente o e-mail definido em ADMIN_EMAIL pode publicar.
+USO: abra a aba Editor, entre com a conta administradora, edite um módulo, clique em Salvar rascunho e depois em Publicar no site. O envio atualiza index.html na branch main do GitHub; o Netlify inicia o deploy se o repositório estiver conectado.

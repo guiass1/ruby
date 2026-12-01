@@ -260,17 +260,17 @@ input[type=number],input[type=search],input[type=text],input:not([type]),input[t
 <section id="pageEditor" class="panel">
  <div class="card">
   <h2 class="card-title">Editor da Ruby</h2>
-  <div class="note">Edite os módulos, salve rascunhos neste navegador e publique diretamente no site. A publicação exige uma conta administradora autorizada. Nunca coloque tokens ou chaves privadas neste editor.</div>
-  <div class="card" style="background:#0d0a15;border:1px solid var(--line);padding:13px;margin-bottom:14px">
-   <h3 style="font-size:13px;margin:0 0 10px">Acesso do administrador</h3>
-   <div class="grid">
-    <div class="field"><label for="edAdminEmail">E-mail autorizado</label><input id="edAdminEmail" type="email" autocomplete="username" placeholder="Seu e-mail" style="width:100%;padding:11px 12px;background:#0b0912;border:1px solid #34294b;border-radius:11px;color:var(--text);font:inherit"></div>
-    <div class="field"><label for="edAdminPassword">Senha</label><input id="edAdminPassword" type="password" autocomplete="current-password" placeholder="Senha da conta" style="width:100%;padding:11px 12px;background:#0b0912;border:1px solid #34294b;border-radius:11px;color:var(--text);font:inherit"></div>
+  <div class="note">Edite módulos, salve rascunhos e publique no site com a conta administradora. A senha é validada pelo Supabase e o token do GitHub fica apenas no servidor Netlify.</div>
+  <div class="card" style="margin:12px 0;background:#0d0a15">
+   <h3 class="card-title">Publicação administrativa</h3>
+   <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
+    <div class="field"><label for="edAdminEmail">E-mail administrador</label><input id="edAdminEmail" type="email" autocomplete="username" placeholder="E-mail do Supabase"></div>
+    <div class="field"><label for="edAdminPassword">Senha</label><input id="edAdminPassword" type="password" autocomplete="current-password" placeholder="Senha da conta"></div>
    </div>
-   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-    <button class="action" id="edAdminLogin" type="button">Entrar</button><button class="action" id="edAdminLogout" type="button" hidden>Sair</button><button class="action" id="edPublish" type="button" disabled>Publicar no site</button>
+   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="primary" id="edAdminLogin" type="button">Entrar</button><button id="edAdminLogout" type="button" hidden>Sair</button><button class="primary" id="edPublish" type="button" disabled>Publicar no site</button>
    </div>
-   <p class="hint" id="edAdminStatus" aria-live="polite">Entre com a conta administradora configurada no servidor.</p>
+   <p class="hint" id="edAdminStatus" aria-live="polite">Entre com a conta administradora para habilitar a publicação.</p>
   </div>
   <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end">
    <div class="field"><label for="edModule">Módulo</label><select id="edModule"></select></div>
@@ -788,7 +788,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.ad
  select.addEventListener('change',load);
  function saveCurrentDraft(){const id=select.value,code=$e('edCode').value,name=$e('edRename').value.trim()||names[id];saved.code=saved.code||{};saved.names=saved.names||{};saved.history=saved.history||{};saved.code[id]=code;saved.names[id]=name;saved.history[id]=saved.history[id]||[];saved.history[id].push({at:Date.now(),code,name});saved.history[id]=saved.history[id].slice(-20);if(persist()){refreshNames();history();$e('edStatus').textContent='Rascunho salvo neste navegador.';return true}return false}
  $e('edSave').addEventListener('click',saveCurrentDraft);
- // Publicação remota protegida: a senha e o token do GitHub nunca são enviados ao navegador.
+ // Publicação protegida: credenciais privadas permanecem no servidor Netlify.
  const adminClient=window.supabase.createClient(RV_SUPABASE_URL,RV_SUPABASE_ANON_KEY,{auth:{storageKey:'ruby-admin-auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
  let adminReady=false,remoteSha=null;
  const adminStatus=(msg,bad=false)=>{$e('edAdminStatus').textContent=msg;$e('edAdminStatus').style.color=bad?'#ff8f9c':''};
@@ -797,9 +797,8 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.ad
  function updateAdminControls(){$e('edAdminLogin').hidden=adminReady;$e('edAdminLogout').hidden=!adminReady;$e('edPublish').disabled=!adminReady;$e('edAdminEmail').disabled=adminReady;$e('edAdminPassword').disabled=adminReady}
  $e('edAdminLogin').addEventListener('click',async()=>{const email=$e('edAdminEmail').value.trim(),password=$e('edAdminPassword').value;if(!email||!password){adminStatus('Informe e-mail e senha.',true);return}const b=$e('edAdminLogin');b.disabled=true;b.textContent='Verificando…';try{const {data,error}=await adminClient.auth.signInWithPassword({email,password});if(error)throw error;$e('edAdminPassword').value='';const info=await adminRequest('GET');remoteSha=info.sha;adminReady=true;adminStatus('Login confirmado · você pode publicar.');updateAdminControls()}catch(e){await adminClient.auth.signOut();adminReady=false;updateAdminControls();adminStatus(e.message,true)}finally{b.disabled=false;b.textContent='Entrar'}});
  $e('edAdminLogout').addEventListener('click',async()=>{await adminClient.auth.signOut();adminReady=false;remoteSha=null;updateAdminControls();adminStatus('Sessão encerrada.')});
- $e('edPublish').addEventListener('click',async()=>{if(!adminReady)return;if(!saveCurrentDraft())return;const b=$e('edPublish');b.disabled=true;b.textContent='Publicando…';try{if(!remoteSha)remoteSha=(await adminRequest('GET')).sha;const result=await adminRequest('POST',{html:currentDoc(),sha:remoteSha});remoteSha=result.sha;adminStatus('Publicado! Commit '+String(result.commit||'').slice(0,7)+' · o Netlify iniciará o deploy automaticamente.');$e('edStatus').textContent='Versão enviada ao GitHub e publicada no fluxo de deploy.'}catch(e){adminStatus(e.message,true)}finally{b.disabled=false;updateAdminControls()}});
+ $e('edPublish').addEventListener('click',async()=>{if(!adminReady)return;if(!saveCurrentDraft())return;const b=$e('edPublish');b.disabled=true;b.textContent='Publicando…';try{if(!remoteSha)remoteSha=(await adminRequest('GET')).sha;const result=await adminRequest('POST',{html:currentDoc(),sha:remoteSha});remoteSha=result.sha;adminStatus('Publicado! Commit '+String(result.commit||'').slice(0,7)+' · o Netlify iniciará o deploy automaticamente.');$e('edStatus').textContent='Versão enviada ao GitHub e publicada no fluxo de deploy.'}catch(e){adminStatus(e.message,true)}finally{b.textContent='Publicar no site';updateAdminControls()}});
  updateAdminControls();refreshAdmin();
-
  $e('edRestore').addEventListener('click',()=>{$e('edCode').value=original[select.value]||'';$e('edStatus').textContent='Código original carregado. Clique em Salvar rascunho para guardar.'});
  $e('edRestoreHistory').addEventListener('click',()=>{const arr=(saved.history||{})[select.value]||[],v=arr[Number($e('edHistory').value)];if(v){$e('edCode').value=v.code;$e('edRename').value=v.name||names[select.value];$e('edStatus').textContent='Versão carregada no editor. Salve para manter.'}});
  $e('edPreview').addEventListener('click',()=>{const id=select.value,mod=modules.find(m=>m.id===id),css=(saved.code?.__style||original.__style),pageId=mod?.type==='page'?id:'pageLevel',markup=mod?.type==='page'?$e('edCode').value:(saved.code?.[pageId]||original[pageId]||''),body=mod?.type==='script'?'<pre style="white-space:pre-wrap">'+$e('edCode').value.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre>':markup,style=mod?.type==='style'?$e('edCode').value:css;$e('edFrame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+style+'</style></head><body>'+body+'</body></html>';$e('edStatus').textContent='Prévia isolada do módulo (sem executar o JavaScript da Ruby).'});
