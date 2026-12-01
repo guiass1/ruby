@@ -1,0 +1,14 @@
+RUBY MARKET — SINCRONIZAÇÃO DE ANÚNCIOS E IMAGENS
+
+1) No Supabase do projeto mfdvcmconbisbnawscdn, abra SQL Editor > New query.
+2) Cole e execute o arquivo supabase/setup-revendedores.sql.
+3) Abra Authentication > Providers (ou Sign In / Providers) e habilite Anonymous Sign-Ins.
+4) Abra Project Settings > API (ou Data API / API Keys) e copie a chave publicável/anon (NUNCA a service_role/secret).
+5) No arquivo www/index.html, procure RV_SUPABASE_ANON_KEY e substitua COLE_SUA_CHAVE_ANON_AQUI pela chave publicável.
+6) Publique a pasta www no Netlify (ou faça o deploy do projeto completo).
+
+A aplicação cria uma sessão anônima por navegador/aparelho. Todos podem visualizar os anúncios; cada sessão só pode excluir os anúncios que publicou. As imagens são enviadas ao bucket público reseller-images e ficam acessíveis por URL.
+
+IMPORTANTE: não envie nem coloque no HTML a chave service_role/secret. A chave publicável/anon foi feita para uso no navegador e depende das políticas RLS criadas pelo SQL.
+
+A lista atualiza ao abrir a aba e a cada 30 segundos. A sincronização só começa depois de executar o SQL, ativar login anônimo e inserir a chave publicável.

@@ -1,0 +1,28 @@
+RUBY MARKET - VERSAO EXPERIMENTAL 3
+
+Alteracoes da versao 3:
+- Corrigido o estouro de largura no celular nas abas Market e Revendedores (campos de texto sem estilo).
+- Service worker nao guarda mais /api/*: o monitor de precos nao mostra mais valor velho.
+- Historico do Market ordenado do mais novo para o mais antigo.
+- Revendedores: avisos na propria tela (sem alert), imagem validada antes de exibir.
+- Chefes de evento preenchidos com o que a wiki traz (Wicked Pumpkin, La Calaca, Drakon, Pascoa). Rat King e Korvark: nenhum dado encontrado.
+
+Alteracoes da versao 2:
+- Monitor de Gold sem cadastro manual e sem filtro por servidor.
+- Indicadores por moeda: media por 1kk, media total, mediana, menor/maior, contagem e janela de 60 minutos.
+- Tela preparada para receber dados automaticamente de GET /api/market/prices.
+  Formato esperado: {"sales":[{"at":1730000000000,"qty":10,"total":10,"unit":1,"currency":"BRL"}]}
+  at deve ser timestamp Unix em milissegundos; qty em kk; unit = total / qty.
+- Nova aba Revendedores com anuncio, nome publico, preco, descricao e imagem.
+- Imagens sao reduzidas no navegador; anuncios ficam no localStorage deste aparelho.
+
+LIMITACOES IMPORTANTES:
+- A rota /api/market/prices ainda nao existe. Ate conectar backend/WhatsApp, o monitor mostra estado aguardando dados.
+- Revendedores ainda nao tem login, aprovacao de vendedor, armazenamento compartilhado ou moderacao administrativa. Nao publicar como marketplace publico ate conectar backend com autenticacao e politicas de acesso.
+- Nao existe leitura automatica de grupos WhatsApp nesta versao. Isso depende de API oficial/integração autorizada, webhook e servidor.
+
+Teste local: abra www/index.html. Para publicar na Netlify, faça backup do deploy atual e publique o conteudo da pasta www como diretorio de publicacao.
+
+
+IMAGENS NA ÁREA DE REVENDEDORES
+O upload de imagens já está implementado no navegador: as imagens são redimensionadas/comprimidas, salvas junto dos anúncios no armazenamento local e exibidas na lista. Ainda não há armazenamento compartilhado no backend; anúncios e imagens permanecem neste navegador até a integração de backend.

@@ -1,0 +1,8 @@
+{
+  "appId": "com.ruby.progressao",
+  "appName": "Ruby",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#09070f"
+  }
+}
