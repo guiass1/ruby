@@ -405,7 +405,7 @@ pvLoadAll();
 
 /* ===== Ruby Market: interface somente leitura, preparada para ingestão automática ===== */
 const MK_KEY="rubyMarketAutoV2"; let mkData=[];
-const mkMoney=(n,c)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:c||"BRL"}).format(Number(n)||0);
+const mkMoney=(n,c)=>{const v=Number(n)||0;return new Intl.NumberFormat("pt-BR",{style:"currency",currency:c||"BRL",minimumFractionDigits:2,maximumFractionDigits:v<1?2:20}).format(v)};
 function mkEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mkRender(){const c=$("mkCurrency").value;const recent=mkData.filter(x=>Date.now()-Number(x.at)<=3600000&&x.currency===c);const units=recent.map(x=>Number(x.unit)).filter(Number.isFinite).sort((a,b)=>a-b);const totals=recent.map(x=>Number(x.total)).filter(Number.isFinite);const avg=units.length?units.reduce((a,b)=>a+b,0)/units.length:null;const med=units.length?(units.length%2?units[(units.length-1)/2]:(units[units.length/2-1]+units[units.length/2])/2):null;const tavg=totals.length?totals.reduce((a,b)=>a+b,0)/totals.length:null;
  $("mkAvg").textContent=avg===null?"—":mkMoney(avg,c);$("mkTotalAvg").textContent=tavg===null?"—":mkMoney(tavg,c);$("mkMedian").textContent=med===null?"—":mkMoney(med,c);$("mkRange").textContent=units.length?mkMoney(units[0],c)+" / "+mkMoney(units.at(-1),c):"—";$("mkCount").textContent=String(mkData.filter(x=>x.currency===c).length);$("mkHour").textContent=String(recent.length);
